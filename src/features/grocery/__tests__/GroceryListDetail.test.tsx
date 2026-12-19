@@ -179,6 +179,7 @@ describe('GroceryListDetail complete and delete', () => {
     expect(screen.queryByRole('button', { name: 'Add item' })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'apple' })).toBeDisabled();
     expect(screen.getByText(/^Completed /)).toBeOnTheScreen();
+    expect(screen.getByText('Not bought')).toBeOnTheScreen();
   });
 
   it('deletes the list after confirming', async () => {

@@ -74,7 +74,7 @@ export function ItemLine({
   const t = useTheme();
   const strike = struck ? ({ textDecorationLine: 'line-through', color: t.colors.muted } as const) : null;
   return (
-    <View style={{ flex: 1, paddingVertical: t.spacing.sm, minHeight: t.minTouch, justifyContent: 'center' }}>
+    <View style={{ paddingVertical: t.spacing.sm, minHeight: t.minTouch, justifyContent: 'center' }}>
       <View style={styles.line}>
         <AppText variant="itemName" numberOfLines={1} style={[styles.name, strike]}>
           {name}

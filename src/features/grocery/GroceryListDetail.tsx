@@ -204,7 +204,7 @@ function ListBody({ list, onExit }: { list: GroceryListWithItems; onExit: () => 
       ) : (
         <>
           <View>
-            <SectionLabel right={String(unchecked.length)}>To buy</SectionLabel>
+            <SectionLabel right={String(unchecked.length)}>{done ? 'Not bought' : 'To buy'}</SectionLabel>
             {unchecked.length === 0 ? (
               <AppText tone="muted" style={{ paddingVertical: t.spacing.sm }}>
                 Everything is in the basket.
