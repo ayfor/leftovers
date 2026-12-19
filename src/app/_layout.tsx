@@ -11,6 +11,7 @@ import { useEffect, useMemo } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, QueryProvider, useAuth } from '@/data';
+import { NotificationSync } from '@/features/notifications';
 import { useTheme } from '@/hooks/use-theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -63,6 +64,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
+      {signedIn ? <NotificationSync /> : null}
       <Stack
         screenOptions={{
           headerShadowVisible: false,
