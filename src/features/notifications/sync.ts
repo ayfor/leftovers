@@ -40,17 +40,28 @@ export async function cancelOurs(adapter: NotificationsAdapter): Promise<void> {
 
 let queue: Promise<unknown> = Promise.resolve();
 
+/** Runs `task` after whatever is already queued. Errors are logged in dev and turned into `fallback`. */
+function enqueue<T>(task: () => Promise<T>, fallback: T, label: string): Promise<T> {
+  const run = queue.then(task).catch((error: unknown) => {
+    if (__DEV__) console.warn(label, error);
+    return fallback;
+  });
+  queue = run;
+  return run;
+}
+
 /**
  * Runs `syncSchedule` after any sync already in flight, so two quick pantry changes never interleave
  * their cancel and schedule calls. Errors are swallowed: the next change or foreground retries.
  */
 export function queueSync(adapter: NotificationsAdapter, input: SyncInput): Promise<SyncResult> {
-  const run = queue
-    .then(() => syncSchedule(adapter, input))
-    .catch((error: unknown) => {
-      if (__DEV__) console.warn('Notification sync failed', error);
-      return NOTHING;
-    });
-  queue = run;
-  return run;
+  return enqueue(() => syncSchedule(adapter, input), NOTHING, 'Notification sync failed');
+}
+
+/**
+ * `cancelOurs` on the same queue, so a sync already in flight (with the previous user's pantry)
+ * cannot schedule again after the cancel. Used on sign-out. Never rejects.
+ */
+export function queueCancelOurs(adapter: NotificationsAdapter): Promise<void> {
+  return enqueue(() => cancelOurs(adapter), undefined, 'Cancelling notifications failed');
 }

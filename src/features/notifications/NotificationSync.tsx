@@ -7,7 +7,7 @@ import { useIngredients } from '@/data';
 import { notificationsAdapter } from './adapter';
 import { refreshPermission, useNotificationPrefs } from './prefs';
 import { isOurs } from './reconcile';
-import { queueSync } from './sync';
+import { queueCancelOurs, queueSync } from './sync';
 
 /**
  * Keeps the device's expiry reminders in step with the pantry. Mount once, inside the signed-in
@@ -28,6 +28,13 @@ export function NotificationSync() {
       if (isOurs(id)) router.navigate('/');
     });
   }, [supported, router]);
+
+  // Unmounted (signed out, however that happened): the reminders describe the previous user's
+  // pantry, so cancel them. Queued, so it lands after any sync still in flight.
+  useEffect(() => {
+    if (!supported) return;
+    return () => void queueCancelOurs(notificationsAdapter);
+  }, [supported]);
 
   // Read permission now and again on every return to the foreground (the user may have changed it in
   // system Settings); the bumped counter re-runs the sync with a fresh "now".

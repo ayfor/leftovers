@@ -76,6 +76,13 @@ describe('NotificationSync', () => {
     await waitFor(() => expect(fake.pending.size).toBe(0));
   });
 
+  it('cancels ours when unmounted (signed out)', async () => {
+    const view = await renderWithProviders(<NotificationSync />);
+    await waitFor(() => expect(fake.pending.size).toBe(2));
+    await act(async () => view.unmount());
+    await waitFor(() => expect(fake.pending.size).toBe(0));
+  });
+
   it('opens the Pantry dashboard when one of our reminders is tapped', async () => {
     await renderWithProviders(<NotificationSync />);
     await act(async () => fake.tap('dentist'));

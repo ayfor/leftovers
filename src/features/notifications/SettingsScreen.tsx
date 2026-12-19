@@ -11,7 +11,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { notificationsAdapter } from './adapter';
 import { refreshPermission, useNotificationPrefs } from './prefs';
 import { describeNext } from './reconcile';
-import { cancelOurs } from './sync';
+import { queueCancelOurs } from './sync';
 
 export const BLOCKED_HELP =
   'Notifications are blocked for Leftovers. To turn them on, open Settings, then Notifications, then Leftovers, and allow notifications.';
@@ -26,7 +26,7 @@ export function SettingsScreen() {
     setSignOutError(null);
     try {
       // Reminders describe this user's pantry; do not leave them behind for the next user.
-      await cancelOurs(notificationsAdapter).catch(() => {});
+      await queueCancelOurs(notificationsAdapter);
       await signOut();
     } catch (error) {
       setSignOutError(error);

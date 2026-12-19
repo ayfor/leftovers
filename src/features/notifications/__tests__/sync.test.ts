@@ -1,4 +1,4 @@
-import { cancelOurs, queueSync, syncSchedule } from '../sync';
+import { cancelOurs, queueCancelOurs, queueSync, syncSchedule } from '../sync';
 
 import { createFakeAdapter } from './fake-adapter';
 
@@ -74,6 +74,22 @@ describe('queueSync', () => {
     const ok = queueSync(fake, { items, enabled: true, now: NOW });
     expect(await failed).toEqual({ cancelled: [], scheduled: [] });
     expect((await ok).scheduled).toHaveLength(4);
+    warn.mockRestore();
+  });
+
+  it('cancels after a sync already in flight, so sign-out leaves nothing behind', async () => {
+    const fake = createFakeAdapter();
+    const inFlight = queueSync(fake, { items, enabled: true, now: NOW });
+    const cancelled = queueCancelOurs(fake);
+    await Promise.all([inFlight, cancelled]);
+    expect(fake.pending.size).toBe(0);
+  });
+
+  it('cancelling never rejects', async () => {
+    const fake = createFakeAdapter();
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    (fake.getScheduled as jest.Mock).mockRejectedValueOnce(new Error('boom'));
+    await expect(queueCancelOurs(fake)).resolves.toBeUndefined();
     warn.mockRestore();
   });
 });
