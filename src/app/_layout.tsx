@@ -16,6 +16,10 @@ import { useTheme } from '@/hooks/use-theme';
 
 SplashScreen.preventAutoHideAsync();
 
+// The tabs sit under every stack screen, so a deep link or reload of /ingredient/new, /settings or
+// a detail screen still has the tabs to go back to (and a back button), instead of a lone page.
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Fraunces_400Regular_Italic,
@@ -70,6 +74,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           headerShadowVisible: false,
           headerTintColor: t.colors.ink,
           headerTitleStyle: { fontFamily: t.fonts.display },
+          // Several screens blank their header title (their own highlighted title stands in), and
+          // the tabs group has none, so the default back label read "(tabs)" or nothing.
+          headerBackTitle: 'Back',
           contentStyle: { backgroundColor: t.colors.paper },
         }}>
         <Stack.Protected guard={signedIn}>

@@ -1,6 +1,7 @@
 import path from 'node:path';
 
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
 
 import type { AuthState } from '@/data';
 
@@ -44,5 +45,17 @@ describe('route guard', () => {
     mockAuth = { session: { user: { id: 'u1' } } as AuthState['session'] };
     await renderRouter(APP_DIR, { initialUrl: '/sign-in' });
     expect(await screen.findByRole('header', { name: 'Pantry' })).toBeOnTheScreen();
+  });
+});
+
+describe('deep links into the stack', () => {
+  it('opens /ingredient/new with the tabs underneath, so Cancel and back return to the Pantry', async () => {
+    mockAuth = { session: { user: { id: 'u1' } } as AuthState['session'] };
+    await renderRouter(APP_DIR, { initialUrl: '/ingredient/new' });
+    expect(await screen.findByRole('header', { name: 'Add ingredient' })).toBeOnTheScreen();
+    expect(router.canGoBack()).toBe(true);
+    await act(async () => router.back());
+    expect(await screen.findByRole('header', { name: 'Pantry' })).toBeOnTheScreen();
+    expect(screen).toHavePathname('/');
   });
 });
