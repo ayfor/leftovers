@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { Text, type TextProps } from 'react-native';
 
 import type { Palette, TypeVariant } from '@/constants/theme';
@@ -8,6 +9,7 @@ export type TextTone = keyof Pick<Palette, 'ink' | 'muted' | 'accent' | 'expired
 export interface AppTextProps extends TextProps {
   variant?: TypeVariant;
   tone?: TextTone;
+  ref?: Ref<ComponentRef<typeof Text>>;
 }
 
 /** Themed text: a type variant from the theme and an ink-family tone. */
