@@ -102,6 +102,29 @@ describe('IngredientDetailScreen', () => {
     await waitFor(() => expect(mockLog).toHaveBeenCalledWith({ id: 'abc', kind: 'use', amount: 300 }));
   });
 
+  it('sends one write when an action is tapped twice before it finishes', async () => {
+    mockUseIngredient.mockReturnValue(ok(rice));
+    let finish: (v: unknown) => void = () => undefined;
+    mockLog.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await renderWithProviders(<IngredientDetailScreen id="abc" />);
+    const button = screen.getByRole('button', { name: 'Mark all used, 300 g' });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    expect(mockLog).toHaveBeenCalledTimes(1);
+    finish(rice);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Use some' })).toBeOnTheScreen());
+  });
+
+  it('fills quick choices at stored precision, so All finishes an odd amount', async () => {
+    mockUseIngredient.mockReturnValue(ok({ ...rice, quantity: 1, quantity_remaining: 0.4375, unit: 'pc' }));
+    await renderWithProviders(<IngredientDetailScreen id="abc" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Use some' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'All, 0.44 pc' }));
+    expect(screen.getByLabelText('Amount (pc)').props.value).toBe('0.4375');
+    await fireEvent.press(screen.getByRole('button', { name: 'Use' }));
+    await waitFor(() => expect(mockLog).toHaveBeenCalledWith({ id: 'abc', kind: 'use', amount: 0.4375 }));
+  });
+
   it('confirms before marking the rest wasted', async () => {
     mockUseIngredient.mockReturnValue(ok(rice));
     await renderWithProviders(<IngredientDetailScreen id="abc" />);

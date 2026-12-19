@@ -152,6 +152,16 @@ describe('payloads', () => {
     expect(patch).toMatchObject({ quantity: 400, quantity_remaining: 200, expiry_date: '2027-01-05' });
   });
 
+  it('keeps stored precision in the edit field, so an untouched save does not change the total', () => {
+    const item = { name: 'Eggs', category: 'dairy' as const, quantity: 0.125, unit: 'pc' as const, state: 'raw' as const, expiry_date: null };
+    const v = valuesFromIngredient(item);
+    expect(v.quantity).toBe('0.125');
+    expect(toIngredientPatch(v, { quantity: 0.125, quantity_remaining: 0.0625, status: 'active' })).toMatchObject({
+      quantity: 0.125,
+      quantity_remaining: 0.0625,
+    });
+  });
+
   it('round-trips an ingredient into form values', () => {
     expect(
       valuesFromIngredient({ name: 'Milk', category: 'dairy', quantity: 1.25, unit: 'l', state: 'raw', expiry_date: null }),

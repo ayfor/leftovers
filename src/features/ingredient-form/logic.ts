@@ -37,6 +37,15 @@ export function formatAmount(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
+/**
+ * An amount for an editable text field, at the precision quantities are stored (4 decimals).
+ * `formatAmount` is for display only: putting its 2-decimal value back in a field and saving it
+ * would silently change the stored number (0.125 would become 0.13).
+ */
+export function formatInputAmount(value: number): string {
+  return String(roundQuantity(value));
+}
+
 /** "250 g", "1.5 pc". */
 export function formatQuantity(value: number, unit: Unit): string {
   return `${formatAmount(value)} ${unit}`;
@@ -168,7 +177,7 @@ export function valuesFromIngredient(item: {
   return {
     name: item.name,
     category: item.category,
-    quantity: formatAmount(item.quantity),
+    quantity: formatInputAmount(item.quantity),
     unit: item.unit,
     state: item.state,
     expiry: item.expiry_date ?? '',
@@ -179,7 +188,7 @@ export function toNewIngredient(values: IngredientFormValues): NewIngredient {
   return {
     name: values.name.trim(),
     category: values.category,
-    quantity: parseAmount(values.quantity),
+    quantity: roundQuantity(parseAmount(values.quantity)),
     unit: values.unit,
     state: values.state,
     expiry_date: values.expiry.trim() || null,
@@ -190,7 +199,7 @@ export function toIngredientPatch(
   values: IngredientFormValues,
   existing: { quantity: number; quantity_remaining: number; status: IngredientStatus },
 ): IngredientPatch {
-  const quantity = parseAmount(values.quantity);
+  const quantity = roundQuantity(parseAmount(values.quantity));
   return {
     name: values.name.trim(),
     category: values.category,

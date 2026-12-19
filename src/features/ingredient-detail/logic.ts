@@ -11,6 +11,10 @@ export function checkUseAmount(text: string, remaining: number, unit: Unit): Amo
   const amount = parseAmount(text);
   if (Number.isNaN(amount)) return { ok: false, error: 'Enter a number, for example 100' };
   if (amount <= 0) return { ok: false, error: 'Must be more than 0' };
+  // Amounts are shown to 2 decimals but stored to 4. An amount within display rounding of what
+  // is left means "all of it": otherwise typing the shown "0.44" against 0.4375 left is rejected
+  // as "Only 0.44 left", and typing 0.43 leaves an active item reading "0 of 1 pc".
+  if (formatAmount(Math.abs(remaining - amount)) === '0') return { ok: true, amount: remaining };
   if (amount > remaining + EPSILON) {
     return { ok: false, error: `Only ${formatQuantity(remaining, unit)} left` };
   }

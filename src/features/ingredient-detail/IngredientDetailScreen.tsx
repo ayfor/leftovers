@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -24,7 +24,14 @@ import {
   type Ingredient,
 } from '@/data';
 import { urgency, urgencyLabel, type IngredientEventKind } from '@/domain';
-import { formatAmount, formatDay, formatQuantity, isNotFoundError, parseAmount } from '@/features/ingredient-form/logic';
+import {
+  formatAmount,
+  formatDay,
+  formatInputAmount,
+  formatQuantity,
+  isNotFoundError,
+  parseAmount,
+} from '@/features/ingredient-form/logic';
 import { useTheme } from '@/hooks/use-theme';
 
 import { checkUseAmount, dayOf, eventLabel, quickAmounts, remainingOfTotal } from './logic';
@@ -44,6 +51,9 @@ export function IngredientDetailScreen({ id }: { id: string | undefined }) {
   const [panel, setPanel] = useState<Panel>('none');
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // Set synchronously, so a second tap that lands before the busy state renders cannot send a
+  // second write (two "use" events would take the amount off twice).
+  const inFlight = useRef(false);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -68,15 +78,21 @@ export function IngredientDetailScreen({ id }: { id: string | undefined }) {
   } else if (query.data) {
     const item = query.data;
     const logEvent = async (kind: IngredientEventKind, amount: number) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
       setActionError(null);
       try {
         await log.mutateAsync({ id: item.id, kind, amount });
         setPanel('none');
       } catch (e) {
         setActionError(errorMessage(e) ?? 'Could not save. Try again.');
+      } finally {
+        inFlight.current = false;
       }
     };
     const deleteItem = async () => {
+      if (inFlight.current) return;
+      inFlight.current = true;
       setActionError(null);
       setDeleting(true);
       try {
@@ -85,6 +101,8 @@ export function IngredientDetailScreen({ id }: { id: string | undefined }) {
       } catch (e) {
         setDeleting(false);
         setActionError(errorMessage(e) ?? 'Could not delete. Try again.');
+      } finally {
+        inFlight.current = false;
       }
     };
     body = (
@@ -264,7 +282,7 @@ function UseSomePanel({
             selected={current === c.amount}
             onPress={() => {
               setError(null);
-              setText(formatAmount(c.amount));
+              setText(formatInputAmount(c.amount));
             }}
           />
         ))}

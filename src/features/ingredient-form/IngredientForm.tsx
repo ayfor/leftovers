@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
@@ -88,6 +88,23 @@ export function IngredientForm({ mode, defaultValues, today, progress, onSubmit,
       setSubmitError(errorMessage(e) ?? 'Could not save. Try again.');
     }
   });
+  // A second tap before isSubmitting renders would otherwise create the item twice.
+  const inFlight = useRef(false);
+  const save = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    try {
+      await submit();
+    } finally {
+      inFlight.current = false;
+    }
+  };
+
+  // Changing the unit relabels the stored numbers; it does not convert them.
+  const unitWarning =
+    mode === 'edit' && unit !== defaultValues.unit
+      ? `The amount is not converted. ${defaultValues.quantity} ${defaultValues.unit} becomes ${defaultValues.quantity} ${unit} unless you change the quantity${used > 0 ? ', and the amount already used is relabelled too' : ''}.`
+      : null;
 
   const expiryHint = (() => {
     const value = expiry.trim();
@@ -182,6 +199,11 @@ export function IngredientForm({ mode, defaultValues, today, progress, onSubmit,
             <Select label="Unit" options={UNIT_OPTIONS} value={field.value} onChange={field.onChange} error={errors.unit?.message} />
           )}
         />
+        {unitWarning ? (
+          <AppText variant="small" accessibilityRole="alert" testID="unit-warning">
+            {unitWarning}
+          </AppText>
+        ) : null}
       </View>
 
       <View style={{ gap: t.spacing.sm }}>
@@ -252,7 +274,7 @@ export function IngredientForm({ mode, defaultValues, today, progress, onSubmit,
       <View style={{ gap: t.spacing.sm }}>
         <Button
           label={mode === 'new' ? 'Add ingredient' : 'Save changes'}
-          onPress={() => void submit()}
+          onPress={() => void save()}
           loading={isSubmitting}
           testID="ingredient-submit"
         />

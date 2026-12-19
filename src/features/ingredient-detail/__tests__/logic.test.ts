@@ -11,6 +11,20 @@ describe('checkUseAmount', () => {
     expect(checkUseAmount('', 300, 'g')).toEqual({ ok: false, error: 'Enter a number, for example 100' });
     expect(checkUseAmount('0', 300, 'g')).toEqual({ ok: false, error: 'Must be more than 0' });
     expect(checkUseAmount('301', 300, 'g')).toEqual({ ok: false, error: 'Only 300 g left' });
+    expect(checkUseAmount('-5', 300, 'g')).toEqual({ ok: false, error: 'Enter a number, for example 100' });
+  });
+
+  it('treats an amount within display rounding of what is left as all of it', () => {
+    // 0.4375 pc left is shown as "0.44": typing what is shown must not be refused.
+    expect(checkUseAmount('0.44', 0.4375, 'pc')).toEqual({ ok: true, amount: 0.4375 });
+    // Typing 0.434 would otherwise leave an active item reading "0 of 1 pc".
+    expect(checkUseAmount('0.434', 0.4375, 'pc')).toEqual({ ok: true, amount: 0.4375 });
+    expect(checkUseAmount('0.43', 0.4375, 'pc')).toEqual({ ok: true, amount: 0.43 });
+    expect(checkUseAmount('0.45', 0.4375, 'pc')).toEqual({ ok: false, error: 'Only 0.44 pc left' });
+  });
+
+  it('has no floating point residue', () => {
+    expect(checkUseAmount('0.3', 0.1 + 0.2, 'l')).toEqual({ ok: true, amount: 0.1 + 0.2 });
   });
 });
 

@@ -1,4 +1,6 @@
 import { addDays, toISODate } from '@/domain';
+import { act } from '@testing-library/react-native';
+
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test/render';
 
 import { EditIngredientScreen, NewIngredientScreen } from '../screens';
@@ -112,6 +114,31 @@ describe('EditIngredientScreen', () => {
     await renderWithProviders(<EditIngredientScreen id="abc" />);
     expect(screen.getByText('Could not load this ingredient')).toBeOnTheScreen();
     expect(screen.getByText('Network down')).toBeOnTheScreen();
+  });
+
+  it('warns that changing the unit does not convert the amount', async () => {
+    mockUseIngredient.mockReturnValue(loaded(rice));
+    await renderWithProviders(<EditIngredientScreen id="abc" />);
+    expect(screen.queryByTestId('unit-warning')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'kg' }));
+    expect(screen.getByTestId('unit-warning')).toHaveTextContent(/500 g becomes 500 kg/);
+    await fireEvent.press(screen.getByRole('button', { name: 'g' }));
+    expect(screen.queryByTestId('unit-warning')).toBeNull();
+  });
+
+  it('saves once when Save is tapped twice before it finishes', async () => {
+    mockUseIngredient.mockReturnValue(loaded(rice));
+    mockUpdate.mockReturnValue(new Promise(() => undefined));
+    await renderWithProviders(<EditIngredientScreen id="abc" />);
+    const save = screen.getByRole('button', { name: 'Save changes' });
+    // Both taps land in one act, before a re-render can disable the button.
+    const tap = { nativeEvent: {}, stopPropagation: () => undefined };
+    await act(async () => {
+      save.props.onClick(tap);
+      save.props.onClick(tap);
+    });
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
   });
 
   it('prefills, keeps the used amount on a new total, and goes back', async () => {
