@@ -1,0 +1,42 @@
+import path from 'node:path';
+
+import { renderRouter, screen } from 'expo-router/testing-library';
+
+import type { AuthState } from '@/data';
+
+// Swap the real Supabase-backed provider for a controllable one.
+let mockAuth: Partial<AuthState> = {};
+jest.mock('@/data/auth', () => {
+  const actual = jest.requireActual('@/data/auth');
+  return {
+    ...actual,
+    AuthProvider: ({ children }: { children: React.ReactNode }) => (
+      <actual.MockAuthProvider value={mockAuth}>{children}</actual.MockAuthProvider>
+    ),
+  };
+});
+
+// The route tree from src/app, resolved relative to this file.
+const APP_DIR = path.resolve(__dirname, '../app');
+
+describe('route guard', () => {
+  it('sends signed-out users to sign-in', async () => {
+    mockAuth = { session: null };
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeOnTheScreen();
+    expect(screen).toHavePathname('/sign-in');
+  });
+
+  it('shows the pantry tab to signed-in users', async () => {
+    mockAuth = { session: { user: { id: 'u1' } } as AuthState['session'] };
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    expect(await screen.findByRole('header', { name: 'Pantry' })).toBeOnTheScreen();
+    expect(screen.getByText('Coming in L4')).toBeOnTheScreen();
+  });
+
+  it('keeps signed-in users out of the auth screens', async () => {
+    mockAuth = { session: { user: { id: 'u1' } } as AuthState['session'] };
+    await renderRouter(APP_DIR, { initialUrl: '/sign-in' });
+    expect(await screen.findByRole('header', { name: 'Pantry' })).toBeOnTheScreen();
+  });
+});
