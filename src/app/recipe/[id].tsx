@@ -1,13 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { AppText, Placeholder } from '@/components/ui';
+import { RecipeDetail } from '@/features/recipes/RecipeDetail';
 
-// Owned by L5 (recipes).
-export default function RecipeDetailScreen() {
+export default function RecipeDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return (
-    <Placeholder title="Recipe" story="L5">
-      <AppText tone="muted">id: {id}</AppText>
-    </Placeholder>
-  );
+  return <RecipeDetail id={id} />;
 }
