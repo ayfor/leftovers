@@ -1,6 +1,13 @@
-import { Placeholder } from '@/components/ui';
+import { Stack } from 'expo-router';
 
-// Owned by L1 (add and edit an ingredient).
-export default function NewIngredientScreen() {
-  return <Placeholder title="Add ingredient" story="L1" />;
+import { NewIngredientScreen } from '@/features/ingredient-form';
+
+export default function NewIngredientRoute() {
+  return (
+    <>
+      {/* The screen's own highlighted title replaces the header title. */}
+      <Stack.Screen options={{ title: '' }} />
+      <NewIngredientScreen />
+    </>
+  );
 }

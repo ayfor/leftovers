@@ -1,13 +1,14 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
-import { AppText, Placeholder } from '@/components/ui';
+import { IngredientDetailScreen } from '@/features/ingredient-detail';
 
-// Owned by L3 (ingredient detail).
-export default function IngredientDetailScreen() {
+export default function IngredientDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
-    <Placeholder title="Ingredient" story="L3">
-      <AppText tone="muted">id: {id}</AppText>
-    </Placeholder>
+    <>
+      {/* The ingredient name is the screen's highlighted title, so the header stays blank. */}
+      <Stack.Screen options={{ title: '' }} />
+      <IngredientDetailScreen id={id} />
+    </>
   );
 }
