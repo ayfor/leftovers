@@ -4,27 +4,30 @@
 -- Line keys equal normaliseKey(name) from src/domain/keys.ts (checked by that test).
 --
 -- Idempotent: safe on a fresh `supabase db reset` and safe to re-apply to a running database
--- (psql -1 -f supabase/seed.sql). Recipes upsert by slug and keep their ids, so grocery items that
--- point at a recipe survive a re-seed; each recipe's lines are replaced.
+-- (psql -1 -f supabase/seed.sql). Recipes upsert by their stable id, so grocery items that point at
+-- a recipe survive a re-seed and a slug can be renamed; each recipe's lines are replaced.
+
+-- Recipes that are no longer part of the seed (their grocery items keep the row, source set null).
+delete from public.recipes where id not in ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000006', '00000000-0000-4000-8000-000000000007', '00000000-0000-4000-8000-000000000008', '00000000-0000-4000-8000-000000000009', '00000000-0000-4000-8000-000000000010', '00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000012', '00000000-0000-4000-8000-000000000013', '00000000-0000-4000-8000-000000000014', '00000000-0000-4000-8000-000000000015', '00000000-0000-4000-8000-000000000016', '00000000-0000-4000-8000-000000000017', '00000000-0000-4000-8000-000000000018', '00000000-0000-4000-8000-000000000019', '00000000-0000-4000-8000-000000000020', '00000000-0000-4000-8000-000000000021', '00000000-0000-4000-8000-000000000022', '00000000-0000-4000-8000-000000000023', '00000000-0000-4000-8000-000000000024', '00000000-0000-4000-8000-000000000025', '00000000-0000-4000-8000-000000000026', '00000000-0000-4000-8000-000000000027', '00000000-0000-4000-8000-000000000028', '00000000-0000-4000-8000-000000000029', '00000000-0000-4000-8000-000000000030', '00000000-0000-4000-8000-000000000031', '00000000-0000-4000-8000-000000000032');
 
 insert into public.recipes (id, slug, title, serves, minutes, steps, tags) values
   ('00000000-0000-4000-8000-000000000001', 'tomato-egg-scramble', 'Tomato egg scramble', 2, 15,
     array['Beat the eggs with a pinch of salt until no streaks of white remain.', 'Cut the tomatoes into wedges and cook them in the butter over medium heat until they slump and turn jammy.', 'Pour in the eggs and fold slowly with a spatula, pulling the set edges into the middle.', 'Take the pan off the heat while the eggs still look a little wet. Scatter sliced green onion over the top.']::text[],
     array['breakfast', 'quick', 'vegetarian']::text[]),
   ('00000000-0000-4000-8000-000000000002', 'fridge-fried-rice', 'Fridge fried rice', 2, 20,
-    array['Break up the cold cooked rice with your fingers so there are no clumps.', 'Heat the oil in a wide pan until it shimmers. Fry the diced onion and carrot for 4 minutes.', 'Add the rice, press it flat and leave it alone for a minute so the bottom crisps, then toss.', 'Push the rice to one side, scramble the eggs in the gap, then stir everything together with the peas.', 'Season with soy sauce and finish with green onion.']::text[],
+    array['Break up the cold cooked rice with your fingers so there are no clumps.', 'Heat the oil in a wide pan until it shimmers. Fry the diced onion and carrot for 4 minutes.', 'Add the rice, press it flat and leave it alone for a minute so the bottom crisps, then toss until it is piping hot all the way through.', 'Push the rice to one side, scramble the eggs in the gap, then stir everything together with the peas.', 'Season with soy sauce and finish with green onion.']::text[],
     array['leftovers', 'quick', 'dinner']::text[]),
   ('00000000-0000-4000-8000-000000000003', 'spinach-pasta', 'Garlicky spinach pasta', 2, 25,
     array['Cook the pasta in well-salted water. Save a mug of the cooking water before draining.', 'Melt the butter with thinly sliced garlic over low heat until it smells sweet, not brown.', 'Pile in the spinach and stir until it collapses.', 'Toss in the pasta with a splash of the saved water until glossy. Finish with lemon zest and parmesan.']::text[],
     array['dinner', 'vegetarian', 'quick']::text[]),
   ('00000000-0000-4000-8000-000000000004', 'clear-out-frittata', 'Clear-out frittata', 4, 30,
-    array['Heat the oven to 200°C. Whisk the eggs with the milk and a good pinch of salt.', 'In an ovenproof pan, soften the sliced onion and pepper in the oil for 6 minutes.', 'Add any cooked potato and spinach and stir until the spinach wilts.', 'Pour over the eggs, scatter the cheese and cook on the hob for 3 minutes until the edges set.', 'Bake for 10 to 12 minutes until just firm in the centre. Rest for 5 minutes before slicing.']::text[],
+    array['Heat the oven to 200°C. Whisk the eggs with the milk and a good pinch of salt.', 'In an ovenproof pan, soften the sliced onion and pepper in the oil for 6 minutes.', 'Add the potatoes, already cooked and diced (leftover ones are ideal), and the spinach. Stir until the spinach wilts.', 'Pour over the eggs, scatter the cheese and cook on the hob for 3 minutes until the edges set.', 'Bake for 10 to 12 minutes until just firm in the centre. Rest for 5 minutes before slicing.']::text[],
     array['brunch', 'vegetarian', 'leftovers']::text[]),
   ('00000000-0000-4000-8000-000000000005', 'roast-chicken-stock', 'Stock from the roast chicken', 6, 180,
     array['Break the carcass into a few pieces and put it in your largest pot with any leftover skin and bones.', 'Add the onion (skin on, halved), the carrots and celery in big chunks, and the bay leaves.', 'Cover with about 2.5 litres of cold water and bring slowly to a bare simmer. Skim off any foam.', 'Simmer uncovered for 2 to 3 hours without stirring, topping up with water if the bones poke out.', 'Strain, cool quickly, then chill. Lift off the fat once set. Keeps 4 days in the fridge or 3 months frozen.']::text[],
     array['basics', 'leftovers', 'soup']::text[]),
   ('00000000-0000-4000-8000-000000000006', 'leftover-chicken-noodle-soup', 'Leftover chicken noodle soup', 4, 35,
-    array['Dice the onion, carrots and celery. Soften them in the butter for 8 minutes with a pinch of salt.', 'Pour in the stock and simmer for 10 minutes until the carrots are tender.', 'Add the noodles and cook for the time on the packet.', 'Shred in the cooked chicken and warm it through for 2 minutes. Taste for salt and add chopped parsley.']::text[],
+    array['Dice the onion, carrots and celery. Soften them in the butter for 8 minutes with a pinch of salt.', 'Pour in the stock and simmer for 10 minutes until the carrots are tender.', 'Add the noodles and cook for the time on the packet.', 'Shred in the cooked chicken and simmer for 3 minutes until it is piping hot. Taste for salt and add chopped parsley.']::text[],
     array['soup', 'leftovers', 'dinner']::text[]),
   ('00000000-0000-4000-8000-000000000007', 'anything-goes-vegetable-soup', 'Anything-goes vegetable soup', 4, 45,
     array['Chop every vegetable to roughly the size of a sugar cube so they cook evenly.', 'Warm the oil in a big pot. Cook the onion, carrots and celery for 8 minutes, then the garlic for 1.', 'Add the potatoes, tomatoes and stock. Simmer for 20 minutes.', 'Add softer vegetables like zucchini for the last 8 minutes. Season well before serving.']::text[],
@@ -39,7 +42,7 @@ insert into public.recipes (id, slug, title, serves, minutes, steps, tags) value
     array['Slice the carrots into coins. Bendy carrots are fine here.', 'Soften the onion in the butter, then add the grated ginger and cook for 1 minute.', 'Add the carrots and stock and simmer for 25 minutes until a knife slides through.', 'Blend with the coconut milk until silky. Loosen with water if it is too thick.']::text[],
     array['soup', 'vegetarian']::text[]),
   ('00000000-0000-4000-8000-000000000011', 'chicken-whatever-veg-stir-fry', 'Chicken and whatever-veg stir-fry', 2, 20,
-    array['Stir the soy sauce and honey together in a cup. Slice the chicken thinly.', 'Cut the vegetables into thin strips or small florets so they cook in the same time.', 'Get the oil very hot. Sear the chicken until it colours, then lift it out.', 'Stir-fry the vegetables with the garlic and ginger for 3 minutes, keeping them crisp.', 'Return the chicken, pour in the sauce and toss until it coats everything. Serve over rice.']::text[],
+    array['Stir the soy sauce and honey together in a cup. Slice the chicken thinly.', 'Cut the vegetables into thin strips or small florets so they cook in the same time.', 'Get the oil very hot. Sear the chicken until browned and cooked through with no pink inside, then lift it out.', 'Stir-fry the vegetables with the garlic and ginger for 3 minutes, keeping them crisp.', 'Return the chicken, pour in the sauce and toss until it coats everything. Serve over rice.']::text[],
     array['stir-fry', 'quick', 'dinner']::text[]),
   ('00000000-0000-4000-8000-000000000012', 'tofu-greens-stir-fry', 'Crispy tofu with greens', 2, 25,
     array['Press the tofu between towels for 10 minutes, then cut it into cubes.', 'Fry the tofu in the oil, turning, until golden on most sides. Set aside.', 'In the same pan cook the sliced mushrooms until they release their water and brown.', 'Add the garlic and the bok choy, cut into quarters, and cook for 2 minutes.', 'Return the tofu, add soy sauce and sesame oil, and toss. Top with green onion.']::text[],
@@ -72,7 +75,7 @@ insert into public.recipes (id, slug, title, serves, minutes, steps, tags) value
     array['Cook the chopped onion in the oil until golden, then the garlic and ginger for 1 minute.', 'Stir in the curry powder and let it toast for 30 seconds.', 'Add the tomatoes, coconut milk and drained chickpeas and simmer for 15 minutes.', 'Stir in the spinach by the handful until it wilts. Serve with rice and cilantro.']::text[],
     array['curry', 'vegetarian', 'dinner']::text[]),
   ('00000000-0000-4000-8000-000000000022', 'leftover-chicken-curry', 'Leftover chicken coconut curry', 4, 30,
-    array['Fry the sliced onion and pepper in the oil until soft.', 'Add the curry paste and cook, stirring, until it smells fragrant.', 'Pour in the coconut milk and add the green beans. Simmer for 8 minutes.', 'Add the cooked chicken in bite-sized pieces and heat through. Finish with lime juice and cilantro.']::text[],
+    array['Fry the sliced onion and pepper in the oil until soft.', 'Add the curry paste and cook, stirring, until it smells fragrant.', 'Pour in the coconut milk and add the green beans. Simmer for 8 minutes.', 'Add the cooked chicken in bite-sized pieces and simmer until it is piping hot. Finish with lime juice and cilantro.']::text[],
     array['curry', 'leftovers', 'dinner']::text[]),
   ('00000000-0000-4000-8000-000000000023', 'red-lentil-dal', 'Red lentil dal', 4, 40,
     array['Rinse the lentils until the water runs mostly clear.', 'Simmer them in 1 litre of water with the tomatoes for 20 minutes, stirring now and then, until soft.', 'Meanwhile fry the onion in the butter until deep golden, then the garlic, ginger and curry powder.', 'Stir the onion mixture into the lentils with any spinach. Season and squeeze over lemon.']::text[],
@@ -84,7 +87,7 @@ insert into public.recipes (id, slug, title, serves, minutes, steps, tags) value
     array['Wilt the spinach in a dry pan for 1 minute and squeeze out the water.', 'Butter the outsides of the bread. Fill with grated cheddar, the spinach and thin onion slices.', 'Cook in a pan over medium-low heat, pressing down, until both sides are crisp and the cheese runs.']::text[],
     array['lunch', 'quick', 'vegetarian']::text[]),
   ('00000000-0000-4000-8000-000000000026', 'crisper-drawer-quesadillas', 'Crisper-drawer quesadillas', 2, 20,
-    array['Slice the pepper and onion thinly and fry until soft and a little charred.', 'Lay out the tortillas. Cover half of each with cheese, the vegetables and any chicken or beans.', 'Fold, then toast in a dry pan for 2 to 3 minutes a side until the cheese melts.', 'Cut into wedges and serve with sour cream and salsa.']::text[],
+    array['Slice the pepper and onion thinly and fry until soft and a little charred. If using chicken, add it and fry until piping hot.', 'Lay out the tortillas. Cover half of each with cheese, the vegetables and any chicken or beans.', 'Fold, then toast in a dry pan for 2 to 3 minutes a side until the cheese melts.', 'Cut into wedges and serve with sour cream and salsa.']::text[],
     array['lunch', 'quick', 'leftovers']::text[]),
   ('00000000-0000-4000-8000-000000000027', 'chopped-salad-with-feta', 'Chopped salad with feta', 4, 15,
     array['Chop the cucumber, tomatoes and pepper into even pieces. Slice the red onion as thin as you can.', 'Whisk the oil with lemon juice and a pinch of salt in the bottom of the bowl.', 'Toss the vegetables in the dressing. Crumble the feta on top and add olives.']::text[],
@@ -93,7 +96,7 @@ insert into public.recipes (id, slug, title, serves, minutes, steps, tags) value
     array['Put the cooked rice, stock and sliced ginger in a pot and bring to a simmer.', 'Cook gently for 30 minutes, stirring often, until the grains break down into a thick porridge.', 'Season with soy sauce. Top each bowl with green onion, a soft-boiled egg and a few drops of sesame oil.']::text[],
     array['leftovers', 'soup', 'breakfast']::text[]),
   ('00000000-0000-4000-8000-000000000029', 'potato-and-veg-hash', 'Potato and veg hash', 2, 30,
-    array['Cut the potatoes into small cubes. Cooked ones are ideal; raw ones need 10 minutes in boiling water first.', 'Fry the bacon until crisp, then add the potatoes and press them down. Leave them to brown before turning.', 'Add the onion and pepper and keep frying until everything is crusty.', 'Make two wells, crack in the eggs, cover and cook until the whites set. Scatter cheddar over.']::text[],
+    array['Cut the potatoes into small cubes. Cooked ones are ideal; raw ones need 10 minutes in boiling water first.', 'Heat the oil and fry the bacon, if using, until crisp. Add the potatoes and press them down. Leave them to brown before turning.', 'Add the onion and pepper and keep frying until everything is crusty.', 'Make two wells, crack in the eggs, cover and cook until the whites set. Scatter cheddar over.']::text[],
     array['brunch', 'leftovers']::text[]),
   ('00000000-0000-4000-8000-000000000030', 'soft-fruit-smoothie', 'Soft fruit smoothie', 2, 5,
     array['Peel the bananas. Freeze them first if you want the smoothie thick and cold.', 'Blend the bananas, berries, yogurt and milk until smooth.', 'Taste and add honey only if the fruit was not sweet enough. Blend in the oats for something more filling.']::text[],
@@ -104,20 +107,16 @@ insert into public.recipes (id, slug, title, serves, minutes, steps, tags) value
   ('00000000-0000-4000-8000-000000000032', 'cooked-rice-pudding', 'Rice pudding from cooked rice', 4, 30,
     array['Put the cooked rice, milk and sugar in a pot and bring to a gentle simmer.', 'Cook for 20 to 25 minutes, stirring often so it does not catch, until thick and creamy.', 'Stir in the vanilla and dust with cinnamon. Serve warm or chilled.']::text[],
     array['dessert', 'leftovers']::text[])
-on conflict (slug) do update set
+on conflict (id) do update set
+  slug = excluded.slug,
   title = excluded.title,
   serves = excluded.serves,
   minutes = excluded.minutes,
   steps = excluded.steps,
   tags = excluded.tags;
 
--- Recipes that are no longer part of the seed.
-delete from public.recipes where slug not in ('tomato-egg-scramble', 'fridge-fried-rice', 'spinach-pasta', 'clear-out-frittata', 'roast-chicken-stock', 'leftover-chicken-noodle-soup', 'anything-goes-vegetable-soup', 'broccoli-cheddar-soup', 'roasted-tomato-soup', 'carrot-ginger-soup', 'chicken-whatever-veg-stir-fry', 'tofu-greens-stir-fry', 'beef-and-cabbage-stir-fry', 'pasta-with-whatever-vegetables', 'creamy-mushroom-pasta', 'leftover-pasta-bake', 'bread-and-butter-pudding', 'overripe-banana-bread', 'stale-bread-french-toast', 'bread-and-tomato-salad', 'spinach-chickpea-curry', 'leftover-chicken-curry', 'red-lentil-dal', 'chicken-salad-sandwich', 'cheese-toastie-with-greens', 'crisper-drawer-quesadillas', 'chopped-salad-with-feta', 'leftover-rice-congee', 'potato-and-veg-hash', 'soft-fruit-smoothie', 'yogurt-flatbreads', 'cooked-rice-pudding');
-
 -- Replace every seeded recipe's lines.
-delete from public.recipe_ingredients ri
-  using public.recipes r
-  where ri.recipe_id = r.id and r.slug in ('tomato-egg-scramble', 'fridge-fried-rice', 'spinach-pasta', 'clear-out-frittata', 'roast-chicken-stock', 'leftover-chicken-noodle-soup', 'anything-goes-vegetable-soup', 'broccoli-cheddar-soup', 'roasted-tomato-soup', 'carrot-ginger-soup', 'chicken-whatever-veg-stir-fry', 'tofu-greens-stir-fry', 'beef-and-cabbage-stir-fry', 'pasta-with-whatever-vegetables', 'creamy-mushroom-pasta', 'leftover-pasta-bake', 'bread-and-butter-pudding', 'overripe-banana-bread', 'stale-bread-french-toast', 'bread-and-tomato-salad', 'spinach-chickpea-curry', 'leftover-chicken-curry', 'red-lentil-dal', 'chicken-salad-sandwich', 'cheese-toastie-with-greens', 'crisper-drawer-quesadillas', 'chopped-salad-with-feta', 'leftover-rice-congee', 'potato-and-veg-hash', 'soft-fruit-smoothie', 'yogurt-flatbreads', 'cooked-rice-pudding');
+delete from public.recipe_ingredients where recipe_id in ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000006', '00000000-0000-4000-8000-000000000007', '00000000-0000-4000-8000-000000000008', '00000000-0000-4000-8000-000000000009', '00000000-0000-4000-8000-000000000010', '00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000012', '00000000-0000-4000-8000-000000000013', '00000000-0000-4000-8000-000000000014', '00000000-0000-4000-8000-000000000015', '00000000-0000-4000-8000-000000000016', '00000000-0000-4000-8000-000000000017', '00000000-0000-4000-8000-000000000018', '00000000-0000-4000-8000-000000000019', '00000000-0000-4000-8000-000000000020', '00000000-0000-4000-8000-000000000021', '00000000-0000-4000-8000-000000000022', '00000000-0000-4000-8000-000000000023', '00000000-0000-4000-8000-000000000024', '00000000-0000-4000-8000-000000000025', '00000000-0000-4000-8000-000000000026', '00000000-0000-4000-8000-000000000027', '00000000-0000-4000-8000-000000000028', '00000000-0000-4000-8000-000000000029', '00000000-0000-4000-8000-000000000030', '00000000-0000-4000-8000-000000000031', '00000000-0000-4000-8000-000000000032');
 
 insert into public.recipe_ingredients (recipe_id, key, name, quantity, unit, optional)
 select r.id, v.key, v.name, v.quantity, v.unit::public.unit, v.optional

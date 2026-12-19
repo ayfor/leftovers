@@ -48,6 +48,14 @@ describe('supabase/seed.sql', () => {
     }
   });
 
+  it('removes stale recipes before upserting by the stable id, so a renamed slug cannot collide', () => {
+    const del = sql.indexOf('delete from public.recipes where id not in (');
+    const ins = sql.indexOf('insert into public.recipes');
+    expect(del).toBeGreaterThan(-1);
+    expect(del).toBeLessThan(ins);
+    expect(sql).toContain('on conflict (id) do update set\n  slug = excluded.slug,');
+  });
+
   it('points every line at a seeded slug', () => {
     const slugs = new Set(SEED_RECIPES.map((r) => r.slug));
     expect(lines.filter((l) => !slugs.has(l.slug))).toEqual([]);

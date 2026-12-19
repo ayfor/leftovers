@@ -8,11 +8,11 @@ const arr = (items: readonly string[]) => `array[${items.map(q).join(', ')}]::te
 /**
  * Builds supabase/seed.sql from the seed recipes. The SQL is idempotent so it can be applied to a
  * running database (psql) as well as by `supabase db reset`:
- * recipes upsert by slug (keeping existing ids), recipes no longer in the seed are removed, and
- * each recipe's lines are replaced.
+ * recipes no longer in the seed are removed first, then recipes upsert by id (the stable identity,
+ * so a renamed slug cannot collide on the primary key), and each recipe's lines are replaced.
  */
 export function buildSeedSql(recipes: readonly SeedRecipe[]): string {
-  const slugs = recipes.map((r) => q(r.slug)).join(', ');
+  const ids = recipes.map((r) => q(r.id)).join(', ');
   const recipeRows = recipes
     .map(
       (r) =>
@@ -34,25 +34,24 @@ export function buildSeedSql(recipes: readonly SeedRecipe[]): string {
 -- Line keys equal normaliseKey(name) from src/domain/keys.ts (checked by that test).
 --
 -- Idempotent: safe on a fresh \`supabase db reset\` and safe to re-apply to a running database
--- (psql -1 -f supabase/seed.sql). Recipes upsert by slug and keep their ids, so grocery items that
--- point at a recipe survive a re-seed; each recipe's lines are replaced.
+-- (psql -1 -f supabase/seed.sql). Recipes upsert by their stable id, so grocery items that point at
+-- a recipe survive a re-seed and a slug can be renamed; each recipe's lines are replaced.
+
+-- Recipes that are no longer part of the seed (their grocery items keep the row, source set null).
+delete from public.recipes where id not in (${ids});
 
 insert into public.recipes (id, slug, title, serves, minutes, steps, tags) values
 ${recipeRows}
-on conflict (slug) do update set
+on conflict (id) do update set
+  slug = excluded.slug,
   title = excluded.title,
   serves = excluded.serves,
   minutes = excluded.minutes,
   steps = excluded.steps,
   tags = excluded.tags;
 
--- Recipes that are no longer part of the seed.
-delete from public.recipes where slug not in (${slugs});
-
 -- Replace every seeded recipe's lines.
-delete from public.recipe_ingredients ri
-  using public.recipes r
-  where ri.recipe_id = r.id and r.slug in (${slugs});
+delete from public.recipe_ingredients where recipe_id in (${ids});
 
 insert into public.recipe_ingredients (recipe_id, key, name, quantity, unit, optional)
 select r.id, v.key, v.name, v.quantity, v.unit::public.unit, v.optional

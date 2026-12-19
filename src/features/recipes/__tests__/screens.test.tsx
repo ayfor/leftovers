@@ -5,7 +5,10 @@ import { RecipesScreen } from '../RecipesScreen';
 import { pantryItem, recipeRow, TODAY } from './fixtures';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { push: (...args: unknown[]) => mockPush(...args), replace: (...args: unknown[]) => mockReplace(...args) },
+}));
 
 type Q = { data?: unknown; isPending?: boolean; isError?: boolean; isSuccess?: boolean; error?: unknown };
 const mockState: { recipes: Q; recipe: Q; pantry: Q } = { recipes: {}, recipe: {}, pantry: {} };
@@ -124,13 +127,24 @@ describe('RecipeDetail', () => {
     expect(screen.getByText('Could not load this recipe')).toBeOnTheScreen();
   });
 
+  it('shows not found, not a raw database error, for an unknown or malformed id', async () => {
+    mockState.recipe = { isError: true, error: { code: 'PGRST116', message: 'Cannot coerce the result to a single JSON object' } };
+    const { rerender } = await renderWithProviders(<RecipeDetail id="missing" today={TODAY} />);
+    expect(screen.getByText('Recipe not found')).toBeOnTheScreen();
+    expect(screen.queryByText(/Cannot coerce/)).toBeNull();
+    mockState.recipe = { isError: true, error: { code: '22P02', message: 'invalid input syntax for type uuid' } };
+    await rerender(<RecipeDetail id="nope" today={TODAY} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Back to recipes' }));
+    expect(mockReplace).toHaveBeenCalledWith('/recipes');
+  });
+
   it('marks have and need lines, flags expired items, and numbers the steps', async () => {
     await renderWithProviders(<RecipeDetail id="r1" today={TODAY} />, { scheme: 'dark' });
     expect(screen.getByRole('header', { name: 'Garlicky spinach pasta' })).toBeOnTheScreen();
     expect(screen.getByText('Serves 2 · 25 min')).toBeOnTheScreen();
     expect(screen.getByText('vegetarian')).toBeOnTheScreen();
     expect(screen.getByText('Have 1 of 3')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Spinach, 150 g, have, You have 120 g, 2 days')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Spinach, 150 g, have, You have 120 g, 2 days, 30 g short')).toBeOnTheScreen();
     expect(screen.getByLabelText('Pasta, 200 g, need')).toBeOnTheScreen();
     expect(screen.getByLabelText('Parmesan, 30 g, need, Yours (50 g) has expired, expired, optional')).toBeOnTheScreen();
     expect(screen.getByText('Wilt the spinach.')).toBeOnTheScreen();
@@ -151,6 +165,26 @@ describe('RecipeDetail', () => {
       { key: 'garlic', name: 'Garlic', quantity: 2, unit: 'pc', have_quantity: 0, source_recipe_id: 'r1' },
     ]);
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/grocery/[id]', params: { id: 'list-9' } });
+  });
+
+  it('creates one list when the button is tapped twice before the request settles', async () => {
+    // A pending mutation: no callbacks fire, and the mocked isPending has not re-rendered yet.
+    mockMutate.mockImplementation(() => undefined);
+    await renderWithProviders(<RecipeDetail id="r1" today={TODAY} />);
+    const button = screen.getByRole('button', { name: 'Add what I need to a grocery list' });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    expect(mockMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a retry after a failed create', async () => {
+    mockMutate.mockImplementation((_vars, opts) => opts.onSettled?.());
+    await renderWithProviders(<RecipeDetail id="r1" today={TODAY} />);
+    const button = screen.getByRole('button', { name: 'Add what I need to a grocery list' });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    expect(mockMutate).toHaveBeenCalledTimes(2);
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('says so instead of creating an empty list when nothing is missing', async () => {

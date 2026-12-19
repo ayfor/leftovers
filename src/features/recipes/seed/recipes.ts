@@ -57,7 +57,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
     steps: [
       'Break up the cold cooked rice with your fingers so there are no clumps.',
       'Heat the oil in a wide pan until it shimmers. Fry the diced onion and carrot for 4 minutes.',
-      'Add the rice, press it flat and leave it alone for a minute so the bottom crisps, then toss.',
+      'Add the rice, press it flat and leave it alone for a minute so the bottom crisps, then toss until it is piping hot all the way through.',
       'Push the rice to one side, scramble the eggs in the gap, then stir everything together with the peas.',
       'Season with soy sauce and finish with green onion.',
     ],
@@ -104,7 +104,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
     steps: [
       'Heat the oven to 200°C. Whisk the eggs with the milk and a good pinch of salt.',
       'In an ovenproof pan, soften the sliced onion and pepper in the oil for 6 minutes.',
-      'Add any cooked potato and spinach and stir until the spinach wilts.',
+      'Add the potatoes, already cooked and diced (leftover ones are ideal), and the spinach. Stir until the spinach wilts.',
       'Pour over the eggs, scatter the cheese and cook on the hob for 3 minutes until the edges set.',
       'Bake for 10 to 12 minutes until just firm in the centre. Rest for 5 minutes before slicing.',
     ],
@@ -152,7 +152,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
       'Dice the onion, carrots and celery. Soften them in the butter for 8 minutes with a pinch of salt.',
       'Pour in the stock and simmer for 10 minutes until the carrots are tender.',
       'Add the noodles and cook for the time on the packet.',
-      'Shred in the cooked chicken and warm it through for 2 minutes. Taste for salt and add chopped parsley.',
+      'Shred in the cooked chicken and simmer for 3 minutes until it is piping hot. Taste for salt and add chopped parsley.',
     ],
     lines: [
       ['Cooked chicken', 250, 'g'],
@@ -268,7 +268,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
     steps: [
       'Stir the soy sauce and honey together in a cup. Slice the chicken thinly.',
       'Cut the vegetables into thin strips or small florets so they cook in the same time.',
-      'Get the oil very hot. Sear the chicken until it colours, then lift it out.',
+      'Get the oil very hot. Sear the chicken until browned and cooked through with no pink inside, then lift it out.',
       'Stir-fry the vegetables with the garlic and ginger for 3 minutes, keeping them crisp.',
       'Return the chicken, pour in the sauce and toss until it coats everything. Serve over rice.',
     ],
@@ -529,7 +529,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
       'Fry the sliced onion and pepper in the oil until soft.',
       'Add the curry paste and cook, stirring, until it smells fragrant.',
       'Pour in the coconut milk and add the green beans. Simmer for 8 minutes.',
-      'Add the cooked chicken in bite-sized pieces and heat through. Finish with lime juice and cilantro.',
+      'Add the cooked chicken in bite-sized pieces and simmer until it is piping hot. Finish with lime juice and cilantro.',
     ],
     lines: [
       ['Cooked chicken', 300, 'g'],
@@ -617,7 +617,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
     minutes: 20,
     tags: ['lunch', 'quick', 'leftovers'],
     steps: [
-      'Slice the pepper and onion thinly and fry until soft and a little charred.',
+      'Slice the pepper and onion thinly and fry until soft and a little charred. If using chicken, add it and fry until piping hot.',
       'Lay out the tortillas. Cover half of each with cheese, the vegetables and any chicken or beans.',
       'Fold, then toast in a dry pan for 2 to 3 minutes a side until the cheese melts.',
       'Cut into wedges and serve with sour cream and salsa.',
@@ -687,7 +687,7 @@ export const SEED_RECIPES: readonly SeedRecipe[] = [
     tags: ['brunch', 'leftovers'],
     steps: [
       'Cut the potatoes into small cubes. Cooked ones are ideal; raw ones need 10 minutes in boiling water first.',
-      'Fry the bacon until crisp, then add the potatoes and press them down. Leave them to brown before turning.',
+      'Heat the oil and fry the bacon, if using, until crisp. Add the potatoes and press them down. Leave them to brown before turning.',
       'Add the onion and pepper and keep frying until everything is crusty.',
       'Make two wells, crack in the eggs, cover and cook until the whites set. Scatter cheddar over.',
     ],

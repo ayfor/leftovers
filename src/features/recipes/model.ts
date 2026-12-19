@@ -1,5 +1,6 @@
 import {
   atRisk,
+  convert,
   rankRecipes,
   roundQuantity,
   urgency,
@@ -114,6 +115,12 @@ export interface LineStatus<T extends PantryItem = PantryItem> {
   /** Urgency word for the pantry item ("2 days", "expired"). */
   urgencyWord: string | null;
   urgency: Urgency;
+  /**
+   * For a have line: how much is missing, for example "30 g", when the usable pantry total (in units
+   * that convert to the line's) falls short. Null when there is enough, or when a matching item is
+   * in a unit that does not convert, so the shortfall is unknown.
+   */
+  shortBy: string | null;
 }
 
 /**
@@ -123,12 +130,24 @@ export interface LineStatus<T extends PantryItem = PantryItem> {
  */
 export function lineStatuses<T extends PantryItem>(
   ranked: RankedRecipe<RecipeInput, T>,
+  pantry: readonly T[],
   today: Date,
 ): LineStatus<T>[] {
   const byLine = new Map(ranked.waste.matches.map((m) => [m.line, m.item]));
+  const usable = pantry.filter((p) => p.status === 'active' && urgency(p, today) !== 'expired');
   return ranked.recipe.lines.map((line) => {
     const item = byLine.get(line) ?? null;
     if (item) {
+      // Same total as buildGroceryList: every usable item with the key, converted to the line's unit.
+      let onHand = 0;
+      let known = true;
+      for (const p of usable) {
+        if (p.key !== line.key) continue;
+        const c = convert(p.quantity_remaining, p.unit, line.unit);
+        if (c === null) known = false;
+        else onHand += c;
+      }
+      const missing = roundQuantity(line.quantity - onHand);
       return {
         line,
         state: 'have',
@@ -136,6 +155,7 @@ export function lineStatuses<T extends PantryItem>(
         pantryAmount: formatAmount(item.quantity_remaining, item.unit),
         urgencyWord: urgencyLabel(item, today),
         urgency: urgency(item, today),
+        shortBy: known && missing > 0 ? formatAmount(missing, line.unit) : null,
       };
     }
     const expired = ranked.waste.expired.find((e) => e.key === line.key) ?? null;
@@ -146,6 +166,7 @@ export function lineStatuses<T extends PantryItem>(
       pantryAmount: expired ? formatAmount(expired.quantity_remaining, expired.unit) : null,
       urgencyWord: expired ? 'expired' : null,
       urgency: expired ? 'expired' : 'none',
+      shortBy: null,
     };
   });
 }

@@ -100,12 +100,35 @@ describe('lineStatuses', () => {
       pantryItem('Baby spinach leaves', { key: 'spinach', expiry_date: '2027-01-03', quantity_remaining: 120, unit: 'g' }),
       pantryItem('Parmesan', { expiry_date: '2027-01-01', quantity_remaining: 50, unit: 'g' }),
     ];
-    const statuses = lineStatuses({ recipe, waste: wasteScore(recipe, pantry, TODAY) }, TODAY);
+    const statuses = lineStatuses({ recipe, waste: wasteScore(recipe, pantry, TODAY) }, pantry, TODAY);
     expect(statuses.map((s) => [s.line.name, s.state, s.pantryAmount, s.urgencyWord])).toEqual([
       ['Spinach', 'have', '120 g', '1 day'],
       ['Pasta', 'need', null, null],
       ['Parmesan', 'expired', '50 g', 'expired'],
     ]);
     expect(statuses[0].urgency).toBe('urgent');
+    // 120 g of the 150 g needed: still "have" (as wasteScore counts it), but the shortfall is stated.
+    expect(statuses[0].shortBy).toBe('30 g');
+  });
+
+  it('totals every usable item for the shortfall, ignores expired ones, and stays silent across dimensions', () => {
+    const recipe = recipeRow('r', 'R', [
+      ['Milk', 500, 'ml'],
+      ['Bread', 300, 'g'],
+      ['Eggs', 4, 'pc'],
+    ]);
+    const pantry = [
+      pantryItem('Milk', { quantity_remaining: 0.3, unit: 'l' }),
+      pantryItem('Milk', { quantity_remaining: 250, unit: 'ml' }),
+      pantryItem('Bread', { quantity_remaining: 1, unit: 'pc' }),
+      pantryItem('Eggs', { quantity_remaining: 2 }),
+      pantryItem('Eggs', { quantity_remaining: 12, expiry_date: '2026-12-30' }),
+    ];
+    const statuses = lineStatuses({ recipe, waste: wasteScore(recipe, pantry, TODAY) }, pantry, TODAY);
+    expect(statuses.map((s) => [s.line.name, s.state, s.shortBy])).toEqual([
+      ['Milk', 'have', null],
+      ['Bread', 'have', null],
+      ['Eggs', 'have', '2'],
+    ]);
   });
 });
