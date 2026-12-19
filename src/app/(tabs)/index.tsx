@@ -1,18 +1,6 @@
-import { Link } from 'expo-router';
+import { PantryDashboard } from '@/features/pantry/PantryDashboard';
 
-import { AppText, Placeholder } from '@/components/ui';
-
-// Owned by L4 (pantry dashboard).
+// L4: pantry dashboard. Settings is only reachable from its title row.
 export default function PantryScreen() {
-  return (
-    <Placeholder
-      title="Pantry"
-      story="L4"
-      right={
-        <Link href="/settings" accessibilityLabel="Settings">
-          <AppText tone="muted">Settings</AppText>
-        </Link>
-      }
-    />
-  );
+  return <PantryDashboard />;
 }

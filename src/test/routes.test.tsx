@@ -31,7 +31,7 @@ describe('route guard', () => {
     mockAuth = { session: { user: { id: 'u1' } } as AuthState['session'] };
     await renderRouter(APP_DIR, { initialUrl: '/' });
     expect(await screen.findByRole('header', { name: 'Pantry' })).toBeOnTheScreen();
-    expect(screen.getByText('Coming in L4')).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Settings' })).toBeOnTheScreen();
   });
 
   it('keeps signed-in users out of the auth screens', async () => {
