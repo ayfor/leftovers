@@ -36,7 +36,7 @@ import {
   parseQuantity,
   partitionItems,
   progressLabel,
-  QUANTITY_ERROR,
+  quantityError,
 } from './logic';
 import { Checkbox, ConfirmBar, ItemLine } from './parts';
 
@@ -232,19 +232,22 @@ function ListBody({ list, onExit }: { list: GroceryListWithItems; onExit: () => 
         />
       ) : (
         <>
-          <View>
-            <SectionLabel right={String(unchecked.length)}>{done ? 'Not bought' : 'To buy'}</SectionLabel>
-            {unchecked.length === 0 ? (
-              <AppText tone="muted" style={{ paddingVertical: t.spacing.sm }}>
-                Everything is in the basket.
-              </AppText>
-            ) : (
-              unchecked.map(renderItem)
-            )}
-          </View>
+          {/* A completed list where everything was bought has no "Not bought" section at all. */}
+          {done && unchecked.length === 0 ? null : (
+            <View>
+              <SectionLabel right={String(unchecked.length)}>{done ? 'Not bought' : 'To buy'}</SectionLabel>
+              {unchecked.length === 0 ? (
+                <AppText tone="muted" style={{ paddingVertical: t.spacing.sm }}>
+                  Everything is in the basket.
+                </AppText>
+              ) : (
+                unchecked.map(renderItem)
+              )}
+            </View>
+          )}
           {checked.length > 0 ? (
             <View>
-              <SectionLabel right={String(checked.length)}>In the basket</SectionLabel>
+              <SectionLabel right={String(checked.length)}>{done ? 'Bought' : 'In the basket'}</SectionLabel>
               {checked.map(renderItem)}
             </View>
           ) : null}
@@ -315,7 +318,7 @@ function EditItem({ item, onClose }: { item: GroceryItem; onClose: () => void })
   const save = async () => {
     const quantity = parseQuantity(text);
     if (quantity === null) {
-      setError(QUANTITY_ERROR);
+      setError(quantityError(text));
       return;
     }
     setError(null);
