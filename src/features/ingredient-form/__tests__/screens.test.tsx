@@ -46,7 +46,7 @@ describe('NewIngredientScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Add ingredient' }));
     expect(await screen.findByText('Give it a name')).toBeOnTheScreen();
     expect(screen.getByText('Enter a number, for example 250')).toBeOnTheScreen();
-    expect(screen.getByText('Use YYYY-MM-DD, for example 2027-01-05')).toBeOnTheScreen();
+    expect(screen.getByText('That date does not exist')).toBeOnTheScreen();
     expect(mockCreate).not.toHaveBeenCalled();
   });
 

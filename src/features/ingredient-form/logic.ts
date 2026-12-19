@@ -138,8 +138,10 @@ export function makeIngredientSchema({ used = 0 }: SchemaOptions = {}) {
           message: `${formatQuantity(used, v.unit)} is already used. Enter more than that, or mark it used instead`,
         });
       }
-      if (v.expiry.trim() !== '' && !isValidISODate(v.expiry.trim())) {
-        ctx.addIssue({ code: 'custom', path: ['expiry'], message: 'Use YYYY-MM-DD, for example 2027-01-05' });
+      const expiry = v.expiry.trim();
+      if (expiry !== '' && !isValidISODate(expiry)) {
+        const message = /^\d{4}-\d{2}-\d{2}$/.test(expiry) ? 'That date does not exist' : 'Enter the date as YYYY-MM-DD';
+        ctx.addIssue({ code: 'custom', path: ['expiry'], message });
       }
     });
 }

@@ -117,11 +117,12 @@ describe('schema', () => {
   });
 
   it('explains each bad field', () => {
-    expect(issues(values({ name: '   ', quantity: 'lots', expiry: '2027-13-01' }))).toEqual({
+    expect(issues(values({ name: '   ', quantity: 'lots', expiry: '5 Jan' }))).toEqual({
       name: 'Give it a name',
       quantity: 'Enter a number, for example 250',
-      expiry: 'Use YYYY-MM-DD, for example 2027-01-05',
+      expiry: 'Enter the date as YYYY-MM-DD',
     });
+    expect(issues(values({ expiry: '2027-02-30' })).expiry).toBe('That date does not exist');
     expect(issues(values({ quantity: '0' })).quantity).toBe('Must be more than 0');
   });
 
