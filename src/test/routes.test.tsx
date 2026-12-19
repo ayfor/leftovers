@@ -16,6 +16,12 @@ jest.mock('@/data/auth', () => {
   };
 });
 
+// The Pantry tab reads data hooks. Stub them so the guard tests never touch the network.
+jest.mock('@/data', () => {
+  const empty = { data: [], isPending: false, isSuccess: true, isError: false, error: null, refetch: jest.fn() };
+  return { ...jest.requireActual('@/data'), useIngredients: () => empty, useRecipes: () => empty };
+});
+
 // The route tree from src/app, resolved relative to this file.
 const APP_DIR = path.resolve(__dirname, '../app');
 
@@ -31,7 +37,7 @@ describe('route guard', () => {
     mockAuth = { session: { user: { id: 'u1' } } as AuthState['session'] };
     await renderRouter(APP_DIR, { initialUrl: '/' });
     expect(await screen.findByRole('header', { name: 'Pantry' })).toBeOnTheScreen();
-    expect(screen.getByText('Coming in L4')).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Settings' })).toBeOnTheScreen();
   });
 
   it('keeps signed-in users out of the auth screens', async () => {
