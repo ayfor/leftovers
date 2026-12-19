@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+
 import * as data from '@/data';
-import { fireEvent, renderWithProviders, screen, waitFor, within } from '@/test/render';
+import { act, fireEvent, makeTestQueryClient, renderWithProviders, screen, waitFor, within } from '@/test/render';
 
 import { GroceryListDetail } from '../GroceryListDetail';
 import { failed, groceryItem, groceryList, ingredient, mutation, ok, pending } from './mocks';
@@ -120,7 +122,7 @@ describe('GroceryListDetail items', () => {
     const field = screen.getByLabelText('Quantity (g)');
     await fireEvent.changeText(field, 'lots');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByText('Enter a number above 0')).toBeOnTheScreen();
+    expect(screen.getByText('Enter a number above 0, up to 100000')).toBeOnTheScreen();
     await fireEvent.changeText(field, '450');
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mut.update.mutateAsync).toHaveBeenCalledWith({ id: 'flour', patch: { quantity: 450 } }));
@@ -192,5 +194,85 @@ describe('GroceryListDetail complete and delete', () => {
     await fireEvent.press(within(screen.getByTestId('confirm-bar')).getByRole('button', { name: 'Delete list' }));
     await waitFor(() => expect(onExit).toHaveBeenCalled());
     expect(mut.deleteList.mutateAsync).toHaveBeenCalledWith('list-1');
+  });
+});
+
+/** Two presses in one act, before React re-renders: what a fast double tap does on a device. */
+async function doublePress(el: Parameters<typeof fireEvent.press>[0]) {
+  // fireEvent wraps each press in act(); starting the second before the first settles is the point.
+  const spy = jest.spyOn(console, 'error').mockImplementation((msg: unknown) => {
+    if (typeof msg === 'string' && msg.includes('overlapping act()')) return;
+    throw new Error(String(msg));
+  });
+  try {
+    await act(async () => {
+      void fireEvent.press(el);
+      void fireEvent.press(el);
+    });
+  } finally {
+    spy.mockRestore();
+  }
+}
+
+describe('GroceryListDetail check-off races and failures', () => {
+  const detailKey = data.queryKeys.groceryLists.detail('list-1');
+
+  /** A hook that serves the list from a real query cache whose refetches never settle (a hung network). */
+  function useHungDetailQuery() {
+    return useQuery({ queryKey: detailKey, queryFn: () => new Promise<never>(() => {}), staleTime: Infinity });
+  }
+  function cachedListClient() {
+    const queryClient = makeTestQueryClient();
+    queryClient.setQueryData(detailKey, LIST);
+    m.useGroceryList.mockImplementation(useHungDetailQuery as Any);
+    return queryClient;
+  }
+  const checkedState = (name: string) => screen.getByRole('checkbox', { name }).props.accessibilityState.checked;
+  const cachedChecked = (qc: ReturnType<typeof makeTestQueryClient>, name: string) =>
+    qc.getQueryData<data.GroceryListWithItems>(detailKey)!.items.find((i) => i.name === name)!.checked;
+
+  it('rolls a failed write back even when the refetch cannot reach the server', async () => {
+    const queryClient = cachedListClient();
+    mut.update.mutateAsync.mockImplementation(() => Promise.reject(new Error('Failed to fetch')));
+    await renderWithProviders(<GroceryListDetail id="list-1" onExit={jest.fn()} />, { queryClient });
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'apple' }));
+    expect(await screen.findByText('Failed to fetch')).toBeOnTheScreen();
+    expect(checkedState('apple')).toBe(false);
+    expect(cachedChecked(queryClient, 'apple')).toBe(false);
+  });
+
+  it('keeps the saved value when a stale refetch lands while the write is in flight', async () => {
+    const queryClient = cachedListClient();
+    mut.update.mutateAsync.mockImplementation(async () => {
+      // Another item's write finished and its refetch read this row before this write landed.
+      queryClient.setQueryData(detailKey, LIST);
+      return groceryItem({ name: 'apple', quantity: 2, checked: true });
+    });
+    await renderWithProviders(<GroceryListDetail id="list-1" onExit={jest.fn()} />, { queryClient });
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'apple' }));
+    await waitFor(() => expect(checkedState('apple')).toBe(true));
+    expect(cachedChecked(queryClient, 'apple')).toBe(true);
+  });
+
+  it('sends one write for a fast double tap, then toggles normally', async () => {
+    const queryClient = cachedListClient();
+    mut.update.mutateAsync.mockImplementation(async () => groceryItem({ name: 'apple', quantity: 2, checked: true }));
+    await renderWithProviders(<GroceryListDetail id="list-1" onExit={jest.fn()} />, { queryClient });
+    await doublePress(screen.getByRole('checkbox', { name: 'apple' }));
+    expect(mut.update.mutateAsync).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(checkedState('apple')).toBe(true));
+    mut.update.mutateAsync.mockImplementation(async () => groceryItem({ name: 'apple', quantity: 2, checked: false }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'apple' }));
+    expect(mut.update.mutateAsync).toHaveBeenLastCalledWith({ id: 'apple', patch: { checked: false } });
+  });
+
+  it('adds each checked item to the pantry once when Complete is pressed twice quickly', async () => {
+    setList(ok(LIST));
+    await renderWithProviders(<GroceryListDetail id="list-1" onExit={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Complete list' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Add 2 checked items to my pantry' }));
+    await doublePress(within(screen.getByTestId('confirm-bar')).getByRole('button', { name: 'Complete list' }));
+    await waitFor(() => expect(mut.complete.mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mut.createIngredient.mutateAsync).toHaveBeenCalledTimes(2);
   });
 });

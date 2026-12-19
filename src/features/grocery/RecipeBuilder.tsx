@@ -5,7 +5,7 @@ import { AppText, Button, ErrorState, Loading, SectionLabel, TextField, errorMes
 import { useCreateGroceryList, useIngredients, useRecipes } from '@/data';
 import { useTheme } from '@/hooks/use-theme';
 
-import { filterRecipes, formatQuantity, previewFromRecipes, titleForRecipes } from './logic';
+import { filterRecipes, formatQuantity, previewFromRecipes, previewNote, titleForRecipes } from './logic';
 import { Checkbox, ItemLine } from './parts';
 
 export interface RecipeBuilderProps {
@@ -127,7 +127,7 @@ export function RecipeBuilder({ onCreated, onCancel, today }: RecipeBuilderProps
                 key={`${l.key}|${l.unit}`}
                 name={l.name}
                 value={formatQuantity(l.quantity, l.unit)}
-                note={l.have_quantity > 0 ? `have ${formatQuantity(l.have_quantity, l.unit)}` : null}
+                note={previewNote(l, pantry.data ?? [], now)}
               />
             ))
           )}

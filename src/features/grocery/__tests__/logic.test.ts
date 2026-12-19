@@ -6,6 +6,7 @@ import {
   formatQuantity,
   pantryDraftsFromChecked,
   parseQuantity,
+  previewNote,
   partitionItems,
   partitionLists,
   previewFromRecipes,
@@ -139,6 +140,36 @@ describe('parseQuantity', () => {
   });
   it('rejects empty, zero, negative and junk', () => {
     for (const bad of ['', '0', '-1', 'abc', '1.2.3', '2 kg']) expect(parseQuantity(bad)).toBeNull();
+  });
+  it('rejects values that round to zero and values above the cap', () => {
+    expect(parseQuantity('0.00001')).toBeNull();
+    expect(parseQuantity('100001')).toBeNull();
+    expect(parseQuantity('9'.repeat(400))).toBeNull();
+    expect(parseQuantity('100000')).toBe(100000);
+    expect(parseQuantity('0.0001')).toBe(0.0001);
+  });
+});
+
+describe('previewNote', () => {
+  const butterLine = { key: 'butter', unit: 'tbsp' as const, have_quantity: 0 };
+  it('shows usable pantry stock held in another unit dimension, which is not subtracted', () => {
+    expect(previewNote(butterLine, [pantry('butter', 250, 'g')], TODAY)).toBe('250 g in pantry, not counted (other unit)');
+    expect(previewNote(butterLine, [pantry('butter', 250, 'g'), { ...pantry('butter', 2, 'pc'), id: 'p2' }], TODAY)).toBe(
+      '250 g + 2 pc in pantry, not counted (other unit)',
+    );
+  });
+  it('ignores expired, finished and same-dimension stock', () => {
+    const p = [
+      pantry('butter', 250, 'g', { expiry_date: '2026-12-01' }),
+      { ...pantry('butter', 100, 'g', { status: 'used' }), id: 'p2' },
+      { ...pantry('butter', 30, 'ml'), id: 'p3' },
+    ];
+    expect(previewNote(butterLine, p, TODAY)).toBeNull();
+  });
+  it('combines with the have note', () => {
+    expect(previewNote({ ...butterLine, have_quantity: 1 }, [pantry('butter', 250, 'g')], TODAY)).toBe(
+      'have 1 tbsp · 250 g in pantry, not counted (other unit)',
+    );
   });
 });
 

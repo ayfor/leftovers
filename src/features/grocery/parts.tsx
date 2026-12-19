@@ -89,7 +89,7 @@ export function ItemLine({
         </AppText>
       </View>
       {note ? (
-        <AppText variant="small" tone="muted" numberOfLines={1}>
+        <AppText variant="small" tone="muted" numberOfLines={2}>
           {note}
         </AppText>
       ) : null}

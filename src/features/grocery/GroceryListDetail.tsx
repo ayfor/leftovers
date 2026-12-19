@@ -36,6 +36,7 @@ import {
   parseQuantity,
   partitionItems,
   progressLabel,
+  QUANTITY_ERROR,
 } from './logic';
 import { Checkbox, ConfirmBar, ItemLine } from './parts';
 
@@ -93,26 +94,53 @@ function ListBody({ list, onExit }: { list: GroceryListWithItems; onExit: () => 
   // Items already added to the pantry in this session, so a retry after a partial failure skips them.
   const addedIds = useRef(new Set<string>());
 
+  // Item id -> the checked value a write is still saving. It overrides the cache while the write is
+  // in flight, so a refetch triggered by another item's write cannot flip this item back. The ref
+  // is the source of truth (it updates before a re-render, so a fast double tap sees it).
+  const savingRef = useRef<Record<string, boolean>>({});
+  const [saving, setSaving] = useState<Record<string, boolean>>({});
+  const completingRef = useRef(false);
+
   const done = !!list.completed_at;
-  const { unchecked, checked } = partitionItems(list.items);
+  const items = useMemo(
+    () => list.items.map((i) => (i.id in saving ? { ...i, checked: saving[i.id] } : i)),
+    [list.items, saving],
+  );
+  const { unchecked, checked } = partitionItems(items);
   const known = useMemo(() => categoriesByKey(allIngredients.data ?? []), [allIngredients.data]);
 
-  const toggle = async (item: GroceryItem) => {
-    setActionError(null);
-    const key = queryKeys.groceryLists.detail(list.id);
-    await qc.cancelQueries({ queryKey: key });
-    qc.setQueryData<GroceryListWithItems>(key, (old) =>
-      old ? { ...old, items: old.items.map((i) => (i.id === item.id ? { ...i, checked: !item.checked } : i)) } : old,
+  const setItemChecked = (itemId: string, value: boolean) =>
+    qc.setQueryData<GroceryListWithItems>(queryKeys.groceryLists.detail(list.id), (old) =>
+      old ? { ...old, items: old.items.map((i) => (i.id === itemId ? { ...i, checked: value } : i)) } : old,
     );
+
+  const toggle = async (item: GroceryItem) => {
+    // One write per item at a time, so writes for an item cannot land out of order.
+    if (item.id in savingRef.current) return;
+    const previous = item.checked;
+    const next = !previous;
+    savingRef.current = { ...savingRef.current, [item.id]: next };
+    setSaving(savingRef.current);
+    setActionError(null);
     try {
-      await update.mutateAsync({ id: item.id, patch: { checked: !item.checked } });
+      const row = await update.mutateAsync({ id: item.id, patch: { checked: next } });
+      setItemChecked(item.id, row.checked);
     } catch (e) {
+      // Roll back explicitly: a refetch alone cannot undo the change when the network is down.
+      setItemChecked(item.id, previous);
       setActionError(errorMessage(e) ?? 'Could not update the item');
-      qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: queryKeys.groceryLists.detail(list.id) });
+    } finally {
+      const { [item.id]: _settled, ...rest } = savingRef.current;
+      savingRef.current = rest;
+      setSaving(rest);
     }
   };
 
   const onComplete = async () => {
+    // Guards a double press before the loading state renders; a second run would add duplicates.
+    if (completingRef.current) return;
+    completingRef.current = true;
     setActionError(null);
     setCompleting(true);
     try {
@@ -134,6 +162,7 @@ function ListBody({ list, onExit }: { list: GroceryListWithItems; onExit: () => 
         `${errorMessage(e) ?? 'Could not complete the list'}${added ? ` (${added} added to the pantry so far; try again to finish)` : ''}`,
       );
     } finally {
+      completingRef.current = false;
       setCompleting(false);
     }
   };
@@ -149,8 +178,8 @@ function ListBody({ list, onExit }: { list: GroceryListWithItems; onExit: () => 
   };
 
   const subtitle = done
-    ? `Completed ${new Date(list.completed_at!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${progressLabel(list)}`
-    : progressLabel(list);
+    ? `Completed ${new Date(list.completed_at!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${progressLabel({ items })}`
+    : progressLabel({ items });
 
   const renderItem = (item: GroceryItem) => (
     <View key={item.id}>
@@ -286,7 +315,7 @@ function EditItem({ item, onClose }: { item: GroceryItem; onClose: () => void })
   const save = async () => {
     const quantity = parseQuantity(text);
     if (quantity === null) {
-      setError('Enter a number above 0');
+      setError(QUANTITY_ERROR);
       return;
     }
     setError(null);

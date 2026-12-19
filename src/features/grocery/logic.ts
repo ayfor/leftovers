@@ -2,6 +2,7 @@ import {
   buildGroceryList,
   dimensionOf,
   roundQuantity,
+  urgency,
   type Category,
   type GroceryDraftItem,
   type PantryItem,
@@ -114,12 +115,58 @@ export function filterRecipes<T extends { title: string }>(recipes: readonly T[]
   return recipes.filter((r) => r.title.toLowerCase().includes(q));
 }
 
-/** Parses a quantity typed by the user. Positive numbers only; accepts a comma decimal. */
+/** Largest quantity a user can type for one grocery line. */
+export const MAX_QUANTITY = 100_000;
+
+/**
+ * Parses a quantity typed by the user. Accepts a comma decimal. Returns null unless the rounded
+ * value is above 0 and at most MAX_QUANTITY (so "0.00001" cannot store a zero quantity).
+ */
 export function parseQuantity(text: string): number | null {
   const cleaned = text.trim().replace(',', '.');
   if (!/^\d*\.?\d+$/.test(cleaned)) return null;
-  const n = Number(cleaned);
-  return Number.isFinite(n) && n > 0 ? roundQuantity(n) : null;
+  const n = roundQuantity(Number(cleaned));
+  return Number.isFinite(n) && n > 0 && n <= MAX_QUANTITY ? n : null;
+}
+
+/** Validation message for a quantity parseQuantity() rejects. */
+export const QUANTITY_ERROR = `Enter a number above 0, up to ${MAX_QUANTITY}`;
+
+/**
+ * Usable pantry stock (active, not expired) for a line's key that is held in a different unit
+ * dimension, for example 250 g of butter against "1 tbsp butter". buildGroceryList() cannot
+ * convert across dimensions, so this stock is not subtracted; the preview shows it so the user
+ * is not told to buy something without seeing that the pantry holds it. Summed per unit.
+ */
+export function stockInOtherUnits(
+  line: { key: string; unit: Unit },
+  pantry: readonly PantryItem[],
+  today: Date,
+): { quantity: number; unit: Unit }[] {
+  const dim = dimensionOf(line.unit);
+  const byUnit = new Map<Unit, number>();
+  for (const p of pantry) {
+    if (p.key !== line.key || p.status !== 'active' || urgency(p, today) === 'expired') continue;
+    if (dimensionOf(p.unit) === dim || p.quantity_remaining <= 0) continue;
+    byUnit.set(p.unit, (byUnit.get(p.unit) ?? 0) + p.quantity_remaining);
+  }
+  return [...byUnit].map(([unit, quantity]) => ({ quantity: roundQuantity(quantity), unit }));
+}
+
+/** "have 250 g" and/or "250 g in pantry, not counted (other unit)", or null. */
+export function previewNote(
+  line: { key: string; unit: Unit; have_quantity: number },
+  pantry: readonly PantryItem[],
+  today: Date,
+): string | null {
+  const parts: string[] = [];
+  if (line.have_quantity > 0) parts.push(`have ${formatQuantity(line.have_quantity, line.unit)}`);
+  const other = stockInOtherUnits(line, pantry, today);
+  if (other.length) {
+    const amounts = other.map((o) => (o.unit === 'pc' ? `${formatQuantity(o.quantity, o.unit)} pc` : formatQuantity(o.quantity, o.unit)));
+    parts.push(`${amounts.join(' + ')} in pantry, not counted (other unit)`);
+  }
+  return parts.length ? parts.join(' · ') : null;
 }
 
 /** Input for creating a pantry ingredient from a bought grocery item. */
