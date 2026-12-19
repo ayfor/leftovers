@@ -22,3 +22,4 @@ export {
   type PlannedNotification,
 } from './notifications';
 export { applyIngredientEvent, type IngredientEventResult } from './events';
+export { parseQuantityText, AMBIGUOUS_COMMA_MESSAGE, type QuantityParse } from './quantity';

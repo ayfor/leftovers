@@ -9,7 +9,7 @@ import { useAddGroceryItem } from '@/data';
 import { normaliseKey, UNITS, type Unit } from '@/domain';
 import { useTheme } from '@/hooks/use-theme';
 
-import { QUANTITY_ERROR, parseQuantity } from './logic';
+import { parseQuantity, quantityError } from './logic';
 
 const schema = z.object({
   name: z
@@ -18,7 +18,10 @@ const schema = z.object({
     .min(1, 'Name the item')
     .max(80, 'Keep it under 80 characters')
     .refine((n) => normaliseKey(n) !== '', 'Use letters or numbers'),
-  quantity: z.string().refine((q) => parseQuantity(q) !== null, QUANTITY_ERROR),
+  quantity: z.string().superRefine((q, ctx) => {
+    const message = quantityError(q);
+    if (message) ctx.addIssue({ code: 'custom', message });
+  }),
   unit: z.enum(UNITS),
 });
 type Values = z.infer<typeof schema>;

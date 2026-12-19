@@ -1,5 +1,5 @@
 import { roundQuantity, toISODate, type IngredientEventKind, type Unit } from '@/domain';
-import { formatAmount, formatDay, formatQuantity, parseAmount } from '@/features/ingredient-form/logic';
+import { amountError, formatAmount, formatDay, formatQuantity, parseAmount } from '@/features/ingredient-form/logic';
 
 /** Tolerance for comparing user amounts with stored numerics. */
 const EPSILON = 1e-9;
@@ -9,7 +9,7 @@ export type AmountCheck = { ok: true; amount: number } | { ok: false; error: str
 /** Validates a "use some" amount against what is left. */
 export function checkUseAmount(text: string, remaining: number, unit: Unit): AmountCheck {
   const amount = parseAmount(text);
-  if (Number.isNaN(amount)) return { ok: false, error: 'Enter a number, for example 100' };
+  if (Number.isNaN(amount)) return { ok: false, error: amountError(text, 'Enter a number, for example 100') };
   if (amount <= 0) return { ok: false, error: 'Must be more than 0' };
   // Amounts are shown to 2 decimals but stored to 4. An amount within display rounding of what
   // is left means "all of it": otherwise typing the shown "0.44" against 0.4375 left is rejected

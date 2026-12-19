@@ -3,8 +3,10 @@ import { z } from 'zod';
 import type { IngredientPatch, NewIngredient } from '@/data';
 import {
   addDays,
+  AMBIGUOUS_COMMA_MESSAGE,
   CATEGORIES,
   INGREDIENT_STATES,
+  parseQuantityText,
   roundQuantity,
   toISODate,
   UNITS,
@@ -25,11 +27,19 @@ export interface IngredientFormValues {
   expiry: string;
 }
 
-/** Parses a user-entered amount. Accepts a decimal comma. NaN when blank or not a number. */
+/**
+ * Parses a user-entered amount with the app-wide rule in domain parseQuantityText() ("1,5" is 1.5,
+ * "1,000" is rejected). NaN when blank, not a number or ambiguous.
+ */
 export function parseAmount(text: string): number {
-  const cleaned = text.trim().replace(',', '.');
-  if (cleaned === '' || !/^\d*\.?\d+$|^\d+\.$/.test(cleaned)) return Number.NaN;
-  return Number(cleaned);
+  const parsed = parseQuantityText(text);
+  return parsed.ok ? parsed.value : Number.NaN;
+}
+
+/** Why parseAmount() rejected `text`, worded for the field; `fallback` covers blank and non-numbers. */
+export function amountError(text: string, fallback: string): string {
+  const parsed = parseQuantityText(text);
+  return !parsed.ok && parsed.reason === 'ambiguous_comma' ? AMBIGUOUS_COMMA_MESSAGE : fallback;
 }
 
 /** Up to two decimals, trailing zeros dropped: 1.5, 250, 0.33. */
@@ -135,7 +145,7 @@ export function makeIngredientSchema({ used = 0 }: SchemaOptions = {}) {
     .superRefine((v, ctx) => {
       const q = parseAmount(v.quantity);
       if (Number.isNaN(q)) {
-        ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Enter a number, for example 250' });
+        ctx.addIssue({ code: 'custom', path: ['quantity'], message: amountError(v.quantity, 'Enter a number, for example 250') });
       } else if (q <= 0) {
         ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'Must be more than 0' });
       } else if (q > 100_000) {

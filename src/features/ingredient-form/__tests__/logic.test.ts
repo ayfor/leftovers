@@ -1,3 +1,4 @@
+import { AMBIGUOUS_COMMA_MESSAGE } from '@/domain';
 import {
   defaultFormValues,
   expiryForChoice,
@@ -40,6 +41,11 @@ describe('parseAmount', () => {
     expect(parseAmount('abc')).toBeNaN();
     expect(parseAmount('1.2.3')).toBeNaN();
     expect(parseAmount('-2')).toBeNaN();
+  });
+
+  it('rejects "1,000" rather than reading it as 1', () => {
+    expect(parseAmount('1,000')).toBeNaN();
+    expect(parseAmount('0,25')).toBe(0.25);
   });
 });
 
@@ -124,6 +130,7 @@ describe('schema', () => {
     });
     expect(issues(values({ expiry: '2027-02-30' })).expiry).toBe('That date does not exist');
     expect(issues(values({ quantity: '0' })).quantity).toBe('Must be more than 0');
+    expect(issues(values({ quantity: '1,000' })).quantity).toBe(AMBIGUOUS_COMMA_MESSAGE);
   });
 
   it('in edit mode, refuses a total at or below what is already used', () => {
