@@ -1,14 +1,6 @@
-import { Link } from 'expo-router';
+import { IngredientList } from '@/features/ingredient-list/IngredientList';
 
-import { AppText, Placeholder } from '@/components/ui';
-
-// Owned by L2 (ingredient list).
+// L2: ingredient list.
 export default function IngredientsScreen() {
-  return (
-    <Placeholder title="Ingredients" story="L2">
-      <Link href="/ingredient/new">
-        <AppText tone="accent">Add an ingredient</AppText>
-      </Link>
-    </Placeholder>
-  );
+  return <IngredientList />;
 }
