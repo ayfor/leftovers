@@ -1,6 +1,3 @@
-import { Placeholder } from '@/components/ui';
+import { NewIngredientScreen } from '@/features/ingredient-form';
 
-// Owned by L1 (add and edit an ingredient).
-export default function NewIngredientScreen() {
-  return <Placeholder title="Add ingredient" story="L1" />;
-}
+export default NewIngredientScreen;

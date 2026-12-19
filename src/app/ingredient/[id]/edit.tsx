@@ -1,13 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { AppText, Placeholder } from '@/components/ui';
+import { EditIngredientScreen } from '@/features/ingredient-form';
 
-// Owned by L1 (add and edit an ingredient).
-export default function EditIngredientScreen() {
+export default function EditIngredientRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return (
-    <Placeholder title="Edit ingredient" story="L1">
-      <AppText tone="muted">id: {id}</AppText>
-    </Placeholder>
-  );
+  return <EditIngredientScreen id={id} />;
 }
