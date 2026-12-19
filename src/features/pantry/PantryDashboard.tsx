@@ -131,7 +131,7 @@ export function PantryDashboard({ today: todayProp }: PantryDashboardProps) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.colors.accent} />}>
       <ScreenTitle
         right={settings}
-        subtitle={ingredients.isSuccess ? summaryLine(board.counts) : undefined}>
+        subtitle={ingredients.isSuccess && data.length > 0 ? summaryLine(board.counts) : undefined}>
         Pantry
       </ScreenTitle>
       {body}
