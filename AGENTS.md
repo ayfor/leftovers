@@ -50,6 +50,8 @@ After L0, each story touches only the paths it owns (table in the spec). Shared 
 - UI primitives come from `@/components/ui`: `Screen`, `ScreenTitle`, `SectionLabel`, `MenuRow`, `Button`, `TextField`, `Select`, `Chip`, `UrgencyBadge`, `EmptyState`, `ErrorState`, `Loading`, `AppText`.
 - Server state: the React Query hooks in `@/data`. Do not call `supabase` directly from screens; add a hook in `src/data/` (shared path, call it out). Mutations invalidate by key prefix (`queryKeys`).
 - Domain logic: pure functions in `@/domain`, `today` always passed in (never `new Date()` inside). Unit tests with no mocks.
+- Screens get `today` from `useToday()` (`src/hooks/use-today.ts`), which follows the calendar day and the app returning to the foreground. Do not hold `new Date()` in state or a memo.
+- Typed quantities go through `parseQuantityText()` in `@/domain` (or the feature wrappers built on it), so "1,5" and "1,000" mean the same thing everywhere.
 - Forms: react-hook-form with zod (`src/features/auth/AuthForm.tsx` is the pattern). Every input has a label; touch targets are at least 44pt.
 - Every screen has empty, loading and error states and at least one render test.
 

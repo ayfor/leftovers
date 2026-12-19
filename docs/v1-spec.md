@@ -75,6 +75,7 @@ L0 additions and readings (all in `src/domain/`):
 - `wasteScore`: an item with no expiry date scores like fine (0.5). Expired matches do not count as covered; they land in `need` and in `expired`.
 - `applyIngredientEvent(item, kind, amount, now)`: use and waste subtract and floor at 0; reaching 0 finishes the item as used or wasted. Adjust is a signed correction and never finishes the item.
 - Helpers: `urgencyLabel` (the word: "today", "1 day", "expired"), `daysSince`, `toISODate`, `addDays`, `isPartlyUsed`.
+- `parseQuantityText(text)` (integration pass): the one rule for typed quantities. A dot is the decimal separator; a comma is one only when one or two digits end the input ("1,5", "0,25"); anything else with a comma ("1,000") is rejected with `AMBIGUOUS_COMMA_MESSAGE`, never guessed.
 
 ## Routes (`src/app/`)
 
