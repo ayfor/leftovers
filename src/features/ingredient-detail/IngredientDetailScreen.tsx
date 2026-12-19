@@ -33,6 +33,7 @@ import {
   parseAmount,
 } from '@/features/ingredient-form/logic';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 
 import { checkUseAmount, dayOf, eventLabel, quickAmounts, remainingOfTotal } from './logic';
 
@@ -44,7 +45,7 @@ type Panel = 'none' | 'use' | 'waste' | 'delete';
 /** Ingredient detail: what is left, when it expires, its history, and use, waste, edit, delete. */
 export function IngredientDetailScreen({ id }: { id: string | undefined }) {
   const router = useRouter();
-  const [today] = useState(() => new Date());
+  const today = useToday();
   const query = useIngredient(id);
   const log = useLogIngredientEvent();
   const remove = useDeleteIngredient();

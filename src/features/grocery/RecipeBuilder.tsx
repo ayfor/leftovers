@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { AppText, Button, ErrorState, Loading, SectionLabel, TextField, errorMessage } from '@/components/ui';
 import { useCreateGroceryList, useIngredients, useRecipes } from '@/data';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 
 import { filterRecipes, formatQuantity, previewFromRecipes, previewNote, titleForRecipes } from './logic';
 import { Checkbox, ItemLine } from './parts';
@@ -28,7 +29,7 @@ export function RecipeBuilder({ onCreated, onCancel, today }: RecipeBuilderProps
   const [selected, setSelected] = useState<string[]>([]);
   const [title, setTitle] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [now] = useState(() => today ?? new Date());
+  const now = useToday(today);
 
   const chosen = useMemo(
     () => (recipes.data ?? []).filter((r) => selected.includes(r.id)),

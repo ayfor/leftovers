@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { useIngredients, useRecipes } from '@/data';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 
 import { filterRecipes, popularTags, suggestRecipes, type RecipeSuggestion } from './model';
 import { RecipeRow } from './RecipeRow';
@@ -30,7 +31,7 @@ export function RecipesScreen({ today: todayProp }: RecipesScreenProps) {
   const t = useTheme();
   const recipes = useRecipes();
   const pantry = useIngredients();
-  const today = useMemo(() => todayProp ?? new Date(), [todayProp]);
+  const today = useToday(todayProp);
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
 

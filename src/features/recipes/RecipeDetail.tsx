@@ -18,6 +18,7 @@ import { urgencyColor } from '@/constants/theme';
 import { useCreateGroceryList, useIngredients, useRecipe } from '@/data';
 import { buildGroceryList, wasteScore } from '@/domain';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 
 import { formatAmount, lineStatuses, type LineStatus } from './model';
 
@@ -41,7 +42,7 @@ export function RecipeDetail({ id, today: todayProp }: RecipeDetailProps) {
   const recipe = useRecipe(id);
   const pantry = useIngredients();
   const createList = useCreateGroceryList();
-  const today = useMemo(() => todayProp ?? new Date(), [todayProp]);
+  const today = useToday(todayProp);
   const [notice, setNotice] = useState<string | null>(null);
   // Blocks a second tap before the mutation's pending state has re-rendered the button.
   const creating = useRef(false);
