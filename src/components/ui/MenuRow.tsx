@@ -48,7 +48,9 @@ export function MenuRow({ name, value, urgencyWord, urgency, detail, onPress, ac
         ) : null}
       </View>
       {detail ? (
-        <AppText variant="small" tone="muted" numberOfLines={1}>
+        // Two lines fit every pantry reason at phone width ("Expires in 4 days · 25 g of 100 g left,
+        // untouched 20 days"); one line cut them off.
+        <AppText variant="small" tone="muted" numberOfLines={2}>
           {detail}
         </AppText>
       ) : null}
