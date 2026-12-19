@@ -14,7 +14,7 @@ Core loop: what you have → what is at risk → what to cook → what to buy.
 - Styling: React Native `StyleSheet` with the tokens in `src/constants/theme.ts`. No NativeWind, no inline colour literals outside the theme file.
 - Server state: TanStack React Query. Client UI state: Zustand (only where needed). Forms: react-hook-form + zod.
 - Backend: Supabase (Auth with email and password, Postgres with row-level security). Client in `src/data/supabase.ts`, reading `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
-- Local dev and tests run against `npx supabase start` (Docker). Migrations in `supabase/migrations/`, seed in `supabase/seed.sql`.
+- Local dev and tests run against `npx supabase start` (Docker). Migrations in `supabase/migrations/`, seed in `supabase/seed.sql`. Config is `supabase/config.jsonc` (CLI 3.x). Local ports use the 553xx range (API 55321, DB 55322) because Docker Desktop on Josh's Mac held stale 543xx forwards; Studio and analytics are off.
 - Notifications: `expo-notifications`, local scheduled only.
 - Tests: jest-expo and React Native Testing Library. Pure logic in `src/domain/` has unit tests with no mocks.
 - Scripts: `npm run lint`, `npm run typecheck`, `npm test` (non-watch), `npm run web`. CI runs the first three on every pull request.
@@ -51,7 +51,7 @@ A restaurant menu, not a dashboard. Paper and ink, one loud accent, hairline rul
 
 `recipes` (read-only to users, seeded): `id`, `slug unique`, `title`, `serves int`, `minutes int`, `steps text[]`, `tags text[]`.
 
-`recipe_ingredients`: `recipe_id`, `key text`, `name text`, `quantity numeric`, `unit`, `optional bool`.
+`recipe_ingredients`: `id` (added in L0), `recipe_id`, `key text`, `name text`, `quantity numeric`, `unit`, `optional bool`.
 
 `grocery_lists`: `id`, `user_id`, `title`, `created_at`, `completed_at null`.
 
@@ -63,11 +63,18 @@ A restaurant menu, not a dashboard. Paper and ink, one loud accent, hairline rul
 - `daysUntil(expiryDate, today)`.
 - `urgency(ingredient, today)`: `expired` (< 0 days), `urgent` (0 to 2), `soon` (3 to 5), `fine` (> 5), `none` (no expiry date).
 - `atRisk(ingredients, today)`: active items that are expired, urgent or soon; or partly used (`quantity_remaining < quantity`) and untouched for 3 days; or "forgotten" (not updated for 14 days). Each result carries its reasons. Sorted most urgent first.
-- `convert(quantity, from, to)`: within mass (g, kg), volume (ml, l, tsp, tbsp, cup) and count (pc) only; returns null across dimensions.
+- `convert(quantity, from, to)`: within mass (g, kg), volume (ml, l, tsp, tbsp, cup) and count (pc) only; returns null across dimensions. Metric kitchen measures: tsp 5 ml, tbsp 15 ml, cup 250 ml.
 - `wasteScore(recipe, pantry, today)`: sum over matched non-optional and optional lines of urgent 3, soon 2, partly used or leftover state +1, fine 0.5; expired items score 0 and are flagged. Also returns `have`, `need` and coverage (share of non-optional lines covered).
 - `rankRecipes(recipes, pantry, today)`: by score, then coverage, then minutes.
-- `buildGroceryList(recipes, pantry)`: merge lines by key and unit dimension, subtract `quantity_remaining` of active, non-expired pantry items, drop lines fully covered, record `have_quantity`.
+- `buildGroceryList(recipes, pantry, today, options?)`: merge lines by key and unit dimension, subtract `quantity_remaining` of active, non-expired pantry items, drop lines fully covered, record `have_quantity`.
 - `planNotifications(ingredients, today)`: for each active item with an expiry date, one at 09:00 local two days before and one at 09:00 on the day; none in the past; at most one notification per day (grouped: "3 items expire in 2 days").
+
+L0 additions and readings (all in `src/domain/`):
+
+- `buildGroceryList` takes `today` because "non-expired" needs it. Optional lines are skipped unless `{ includeOptional: true }`. Merged lines use the first line's unit; `source_recipe_id` is null when a line merges several recipes.
+- `wasteScore`: an item with no expiry date scores like fine (0.5). Expired matches do not count as covered; they land in `need` and in `expired`.
+- `applyIngredientEvent(item, kind, amount, now)`: use and waste subtract and floor at 0; reaching 0 finishes the item as used or wasted. Adjust is a signed correction and never finishes the item.
+- Helpers: `urgencyLabel` (the word: "today", "1 day", "expired"), `daysSince`, `toISODate`, `addDays`, `isPartlyUsed`.
 
 ## Routes (`src/app/`)
 
@@ -75,6 +82,8 @@ A restaurant menu, not a dashboard. Paper and ink, one loud accent, hairline rul
 - `(tabs)/index.tsx` Pantry dashboard · `(tabs)/ingredients.tsx` · `(tabs)/recipes.tsx` · `(tabs)/grocery.tsx`
 - `ingredient/new.tsx`, `ingredient/[id]/index.tsx`, `ingredient/[id]/edit.tsx`
 - `recipe/[id].tsx`, `grocery/[id].tsx`, `settings.tsx`
+
+Tabs use `expo-router/js-tabs` (a themeable JS tab bar). Settings is reached from the Pantry title row; L4 keeps that link. The web build is a single-page app (`web.output: "single"`).
 
 ## Stories
 
