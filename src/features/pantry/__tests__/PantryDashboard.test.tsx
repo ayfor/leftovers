@@ -75,7 +75,7 @@ describe('PantryDashboard', () => {
     mockRecipes.mockReturnValue(queryResult({ data: [recipeRow('Spinach frittata', ['spinach', 'egg'])] }));
     await renderWithProviders(<PantryDashboard today={TODAY} />);
 
-    expect(screen.getByText('3 items need you this week')).toBeOnTheScreen();
+    expect(screen.getByText('3 items need your attention')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Expired' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Use within 2 days' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Partly used' })).toBeOnTheScreen();
@@ -102,6 +102,6 @@ describe('PantryDashboard', () => {
     mockRecipes.mockReturnValue(queryResult({ error: new Error('nope') }));
     await renderWithProviders(<PantryDashboard today={TODAY} />);
     expect(screen.queryByText('Cook this first')).toBeNull();
-    expect(screen.getByText('1 item needs you this week')).toBeOnTheScreen();
+    expect(screen.getByText('1 item needs your attention')).toBeOnTheScreen();
   });
 });

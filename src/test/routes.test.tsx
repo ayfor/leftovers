@@ -16,6 +16,12 @@ jest.mock('@/data/auth', () => {
   };
 });
 
+// The Pantry tab reads data hooks. Stub them so the guard tests never touch the network.
+jest.mock('@/data', () => {
+  const empty = { data: [], isPending: false, isSuccess: true, isError: false, error: null, refetch: jest.fn() };
+  return { ...jest.requireActual('@/data'), useIngredients: () => empty, useRecipes: () => empty };
+});
+
 // The route tree from src/app, resolved relative to this file.
 const APP_DIR = path.resolve(__dirname, '../app');
 

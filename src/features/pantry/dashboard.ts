@@ -93,7 +93,7 @@ export function describeReasons(entry: AtRiskItem, today: Date): string {
 export function summaryLine(counts: Dashboard<PantryItem>['counts']): string {
   if (counts.active === 0) return 'Nothing in the pantry yet';
   if (counts.atRisk === 0) return 'Nothing at risk. Everything is fresh.';
-  return `${plural(counts.atRisk, 'item')} ${counts.atRisk === 1 ? 'needs' : 'need'} you this week`;
+  return `${plural(counts.atRisk, 'item')} ${counts.atRisk === 1 ? 'needs' : 'need'} your attention`;
 }
 
 /** Compact counts, always shown: "12 in the pantry · 3 expiring this week · 1 expired". */

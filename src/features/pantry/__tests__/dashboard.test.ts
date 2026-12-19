@@ -87,8 +87,8 @@ describe('summaryLine and countsLine', () => {
   it('reads naturally', () => {
     expect(summaryLine({ active: 0, atRisk: 0, expired: 0, thisWeek: 0 })).toBe('Nothing in the pantry yet');
     expect(summaryLine({ active: 3, atRisk: 0, expired: 0, thisWeek: 0 })).toBe('Nothing at risk. Everything is fresh.');
-    expect(summaryLine({ active: 3, atRisk: 1, expired: 0, thisWeek: 1 })).toBe('1 item needs you this week');
-    expect(summaryLine({ active: 9, atRisk: 4, expired: 1, thisWeek: 2 })).toBe('4 items need you this week');
+    expect(summaryLine({ active: 3, atRisk: 1, expired: 0, thisWeek: 1 })).toBe('1 item needs your attention');
+    expect(summaryLine({ active: 9, atRisk: 4, expired: 1, thisWeek: 2 })).toBe('4 items need your attention');
     expect(countsLine({ active: 9, atRisk: 4, expired: 1, thisWeek: 2 })).toBe(
       '9 in the pantry · 2 expiring this week · 1 expired',
     );
