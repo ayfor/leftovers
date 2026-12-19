@@ -1,6 +1,8 @@
 import {
+  AMBIGUOUS_COMMA_MESSAGE,
   buildGroceryList,
   dimensionOf,
+  parseQuantityText,
   roundQuantity,
   urgency,
   type Category,
@@ -119,18 +121,26 @@ export function filterRecipes<T extends { title: string }>(recipes: readonly T[]
 export const MAX_QUANTITY = 100_000;
 
 /**
- * Parses a quantity typed by the user. Accepts a comma decimal. Returns null unless the rounded
- * value is above 0 and at most MAX_QUANTITY (so "0.00001" cannot store a zero quantity).
+ * Parses a quantity typed by the user with the app-wide rule in domain parseQuantityText() ("1,5"
+ * is 1.5, "1,000" is rejected). Returns null unless the rounded value is above 0 and at most
+ * MAX_QUANTITY (so "0.00001" cannot store a zero quantity).
  */
 export function parseQuantity(text: string): number | null {
-  const cleaned = text.trim().replace(',', '.');
-  if (!/^\d*\.?\d+$/.test(cleaned)) return null;
-  const n = roundQuantity(Number(cleaned));
-  return Number.isFinite(n) && n > 0 && n <= MAX_QUANTITY ? n : null;
+  const parsed = parseQuantityText(text);
+  if (!parsed.ok) return null;
+  const n = roundQuantity(parsed.value);
+  return n > 0 && n <= MAX_QUANTITY ? n : null;
 }
 
 /** Validation message for a quantity parseQuantity() rejects. */
 export const QUANTITY_ERROR = `Enter a number above 0, up to ${MAX_QUANTITY}`;
+
+/** Why parseQuantity() rejects `text`, or null when it is fine. */
+export function quantityError(text: string): string | null {
+  if (parseQuantity(text) !== null) return null;
+  const parsed = parseQuantityText(text);
+  return !parsed.ok && parsed.reason === 'ambiguous_comma' ? AMBIGUOUS_COMMA_MESSAGE : QUANTITY_ERROR;
+}
 
 /**
  * Usable pantry stock (active, not expired) for a line's key that is held in a different unit

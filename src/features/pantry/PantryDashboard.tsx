@@ -17,6 +17,7 @@ import { useIngredients, useRecipes, type Ingredient } from '@/data';
 import { urgencyLabel, type AtRiskItem } from '@/domain';
 import { formatQuantity } from '@/features/ingredient-list/logic';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 
 import { buildDashboard, cookFirst, countsLine, describeReasons, summaryLine, type CookFirst } from './dashboard';
 
@@ -29,7 +30,7 @@ export interface PantryDashboardProps {
 export function PantryDashboard({ today: todayProp }: PantryDashboardProps) {
   const t = useTheme();
   const router = useRouter();
-  const today = todayProp ?? new Date();
+  const today = useToday(todayProp);
   const ingredients = useIngredients();
   const recipes = useRecipes();
   const [refreshing, setRefreshing] = useState(false);

@@ -1,4 +1,4 @@
-import type { PantryItem, RecipeInput, RecipeLine } from '@/domain';
+import { AMBIGUOUS_COMMA_MESSAGE, type PantryItem, type RecipeInput, type RecipeLine } from '@/domain';
 
 import {
   categoriesByKey,
@@ -7,6 +7,8 @@ import {
   pantryDraftsFromChecked,
   parseQuantity,
   previewNote,
+  quantityError,
+  QUANTITY_ERROR,
   partitionItems,
   partitionLists,
   previewFromRecipes,
@@ -147,6 +149,12 @@ describe('parseQuantity', () => {
     expect(parseQuantity('9'.repeat(400))).toBeNull();
     expect(parseQuantity('100000')).toBe(100000);
     expect(parseQuantity('0.0001')).toBe(0.0001);
+  });
+  it('rejects "1,000" with its own message rather than reading it as 1', () => {
+    expect(parseQuantity('1,000')).toBeNull();
+    expect(quantityError('1,000')).toBe(AMBIGUOUS_COMMA_MESSAGE);
+    expect(quantityError('abc')).toBe(QUANTITY_ERROR);
+    expect(quantityError('0,25')).toBeNull();
   });
 });
 

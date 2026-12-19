@@ -184,6 +184,15 @@ describe('GroceryListDetail complete and delete', () => {
     expect(screen.getByText('Not bought')).toBeOnTheScreen();
   });
 
+  it('drops the "Not bought" section when everything on a completed list was bought', async () => {
+    const items = LIST.items.map((i) => ({ ...i, checked: true }));
+    setList(ok(groceryList({ ...LIST, items, completed_at: '2027-01-02T10:00:00Z' })));
+    await renderWithProviders(<GroceryListDetail id="list-1" onExit={jest.fn()} />);
+    expect(screen.queryByText('Not bought')).toBeNull();
+    expect(screen.queryByText('Everything is in the basket.')).toBeNull();
+    expect(screen.getByText('Bought')).toBeOnTheScreen();
+  });
+
   it('deletes the list after confirming', async () => {
     setList(ok(LIST));
     const onExit = jest.fn();

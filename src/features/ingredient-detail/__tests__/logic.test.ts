@@ -1,3 +1,5 @@
+import { AMBIGUOUS_COMMA_MESSAGE } from '@/domain';
+
 import { checkUseAmount, eventLabel, quickAmounts, remainingOfTotal } from '../logic';
 
 describe('checkUseAmount', () => {
@@ -5,6 +7,10 @@ describe('checkUseAmount', () => {
     expect(checkUseAmount('100', 300, 'g')).toEqual({ ok: true, amount: 100 });
     expect(checkUseAmount('300', 300, 'g')).toEqual({ ok: true, amount: 300 });
     expect(checkUseAmount('0,5', 1, 'pc')).toEqual({ ok: true, amount: 0.5 });
+  });
+
+  it('explains an ambiguous comma instead of reading "1,000" as 1', () => {
+    expect(checkUseAmount('1,000', 5000, 'g')).toEqual({ ok: false, error: AMBIGUOUS_COMMA_MESSAGE });
   });
 
   it('explains bad amounts', () => {

@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 
 import { EmptyState, ErrorState, Loading, Screen, ScreenTitle } from '@/components/ui';
 import { useCreateIngredient, useIngredient, useUpdateIngredient } from '@/data';
+import { useToday } from '@/hooks/use-today';
 
 import { IngredientForm } from './IngredientForm';
 import {
@@ -26,7 +26,7 @@ function useGoBack() {
 export function NewIngredientScreen() {
   const router = useRouter();
   const goBack = useGoBack();
-  const [today] = useState(() => new Date());
+  const today = useToday();
   const create = useCreateIngredient();
   return (
     <Screen edges={[...EDGES]}>
@@ -49,7 +49,7 @@ export function NewIngredientScreen() {
 export function EditIngredientScreen({ id }: { id: string | undefined }) {
   const router = useRouter();
   const goBack = useGoBack();
-  const [today] = useState(() => new Date());
+  const today = useToday();
   const query = useIngredient(id);
   const update = useUpdateIngredient();
   const backToDetail = () =>

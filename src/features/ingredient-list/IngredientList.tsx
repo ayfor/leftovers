@@ -17,6 +17,7 @@ import {
 import { useIngredients, type Ingredient } from '@/data';
 import { CATEGORIES, INGREDIENT_STATES, isPartlyUsed, urgency, urgencyLabel, type Category, type IngredientState } from '@/domain';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 
 import {
   capitalise,
@@ -39,7 +40,7 @@ export interface IngredientListProps {
 export function IngredientList({ today: todayProp }: IngredientListProps) {
   const t = useTheme();
   const router = useRouter();
-  const today = todayProp ?? new Date();
+  const today = useToday(todayProp);
   const [view, setView] = useState<ListView>('active');
   const [filters, setFilters] = useState<ListFilters>(NO_FILTERS);
   const [refreshing, setRefreshing] = useState(false);
