@@ -17,6 +17,17 @@ export const SYNONYMS: Readonly<Record<string, string>> = {
   'caster sugar': 'superfine sugar',
   'double cream': 'heavy cream',
   'whipping cream': 'heavy cream',
+  // L5: names people type for leftovers and common variants used by the seeded recipes.
+  'roast chicken': 'cooked chicken',
+  'rotisserie chicken': 'cooked chicken',
+  'leftover chicken': 'cooked chicken',
+  'leftover rice': 'cooked rice',
+  'plain yogurt': 'yogurt',
+  'greek yogurt': 'yogurt',
+  'cheddar cheese': 'cheddar',
+  'parmesan cheese': 'parmesan',
+  'chicken broth': 'chicken stock',
+  'vegetable broth': 'vegetable stock',
 };
 
 /** Words that end in "s" but are already singular (or uncountable). */

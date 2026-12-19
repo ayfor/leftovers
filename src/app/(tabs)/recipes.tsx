@@ -1,6 +1,5 @@
-import { Placeholder } from '@/components/ui';
+import { RecipesScreen } from '@/features/recipes/RecipesScreen';
 
-// Owned by L5 (recipes).
-export default function RecipesScreen() {
-  return <Placeholder title="Recipes" story="L5" />;
+export default function RecipesRoute() {
+  return <RecipesScreen />;
 }
