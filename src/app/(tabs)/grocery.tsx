@@ -1,6 +1,8 @@
-import { Placeholder } from '@/components/ui';
+import { router } from 'expo-router';
+
+import { GroceryHome } from '@/features/grocery';
 
 // Owned by L6 (grocery lists).
 export default function GroceryScreen() {
-  return <Placeholder title="Grocery" story="L6" />;
+  return <GroceryHome onOpenList={(id) => router.push({ pathname: '/grocery/[id]', params: { id } })} />;
 }
